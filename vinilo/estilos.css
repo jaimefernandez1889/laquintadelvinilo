@@ -1,13 +1,24 @@
 :root {
   color-scheme: light dark;
-  --fondo: light-dark(#ffc83a, #0f3a4a);
-  --tinta: light-dark(#18323f, #fff6df);
-  --tarjeta: light-dark(#fff, #195468);
-  --suave: light-dark(#ffe7a3, #12465a);
+  --fondo: #ffc83a;
+  --tinta: #18323f;
+  --tarjeta: #fff;
+  --suave: #ffe7a3;
   --rojo: #d3263f;
-  --turquesa: light-dark(#08707c, #7fdce0);
-  --sobre-turquesa: light-dark(#fff, #0f3a4a);
+  --turquesa: #08707c;
+  --sobre-turquesa: #fff;
   --letra-titulos: 'Lilita One', Impact, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0f3a4a;
+    --tinta: #fff6df;
+    --tarjeta: #195468;
+    --suave: #12465a;
+    --turquesa: #7fdce0;
+    --sobre-turquesa: #0f3a4a;
+  }
 }
 
 /* Base */

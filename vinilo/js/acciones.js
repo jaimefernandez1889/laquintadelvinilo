@@ -38,10 +38,12 @@ async function cambiarPartida(cambiar, mazoNuevo) {
   try {
     await partidas.guardarPartida(codigo, partida, mazoNuevo);
   } catch (error) {
-    // Otro móvil ha guardado antes: vale su cambio y no hay nada que avisar.
-    const otroSeAdelanto = estado.partida?.revision > revisionAnterior;
-    if (partidas.esPermisoDenegado(error) && otroSeAdelanto) return;
-    throw error;
+    if (!partidas.esPermisoDenegado(error)) throw error;
+    // Si otro móvil ha guardado antes, vale su cambio y no hay nada que avisar.
+    const enElServidor = await partidas.consultarPartida(codigo);
+    const otroSeAdelanto = !enElServidor || enElServidor.revision > revisionAnterior;
+    if (!otroSeAdelanto) throw error;
+    return;
   }
 
   const sigueSiendoLaMisma = recuerdo.codigoPartida === codigo && estado.partida;
@@ -91,7 +93,7 @@ export function seguirPartida() {
 }
 
 async function entrar(codigo) {
-  if (!partidas.esCodigoValido(codigo) || !(await partidas.existePartida(codigo))) {
+  if (!partidas.esCodigoValido(codigo) || !(await partidas.consultarPartida(codigo))) {
     throw new ErrorParaElJugador('No existe ninguna partida con ese código.');
   }
   // Sin nombre, la pantalla de invitación se lo pedirá.
@@ -179,7 +181,7 @@ async function empezar() {
 
 async function ponerOtraCancion(pinchaId) {
   const mazo = await obtenerMazo();
-  await cambiarPartida((partida) => reglas.ponerOtraCancion(partida, pinchaId, mazo));
+  await cambiarPartida((partida) => reglas.ponerOtraCancion(partida, estado.equipos, pinchaId, mazo));
 }
 
 async function siguienteCancion() {

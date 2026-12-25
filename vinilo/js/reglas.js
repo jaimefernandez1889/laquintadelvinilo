@@ -134,8 +134,12 @@ function repartirLineas(partida, equipos, mazo) {
   }
 }
 
-/** Saca la siguiente canción. Si no quedan, la partida termina. */
-export function ponerOtraCancion(partida, pinchaId, mazo) {
+/**
+ * Reparte línea a los equipos nuevos y saca la siguiente canción.
+ * Si no quedan canciones, la partida termina.
+ */
+export function ponerOtraCancion(partida, equipos, pinchaId, mazo) {
+  repartirLineas(partida, equipos, mazo);
   const cancion = mazo[partida.siguienteCarta++];
   partida.ronda += 1;
   partida.resultados = {};
@@ -154,10 +158,9 @@ export function empezar(partida, equipos, mazo, mazoId) {
   partida.mazoId = mazoId;
   partida.siguienteCarta = 0;
   partida.jugadores = {};
-  repartirLineas(partida, equipos, mazo);
 
   const primero = djFijo(equipos) || equiposQueJuegan(equipos)[0];
-  ponerOtraCancion(partida, primero.id, mazo);
+  ponerOtraCancion(partida, equipos, primero.id, mazo);
 }
 
 export function destapar(partida, equipos, validaId) {
@@ -204,9 +207,8 @@ export function avanzar(partida, equipos, mazo) {
     return;
   }
 
-  repartirLineas(partida, equipos, mazo);
   const pincha = fijo || jugadores[siguiente % jugadores.length];
-  ponerOtraCancion(partida, pincha.id, mazo);
+  ponerOtraCancion(partida, equipos, pincha.id, mazo);
 }
 
 export function terminar(partida) {

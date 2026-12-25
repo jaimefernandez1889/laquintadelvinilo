@@ -20,6 +20,7 @@ import {
   MINIMO_DE_CANCIONES,
   buscarEquipo,
   clasificacion,
+  djFijo,
   equiposQueAdivinan,
   equiposQueJuegan,
   nombreDe,
@@ -270,6 +271,9 @@ function pinchar() {
       <h3>Han respondido ${listos.length} de ${adivinan.length}</h3>
       ${filas.join('')}
     </section>`,
+    adivinan.length
+      ? ''
+      : '<p>No queda nadie para adivinar. Si entra otro equipo, pulsad «cambiar» para que juegue.</p>',
     boton('destapar', estanTodos ? 'Destapar la canción' : 'Destapar sin esperar', {
       clase: estanTodos ? 'principal' : '',
       desactivado: nadieHaRespondido,
@@ -354,10 +358,14 @@ function enviada() {
 }
 
 function proximaCancion() {
+  const { partida, equipos, miId } = estado;
+  const miEquipo = buscarEquipo(equipos, miId);
+  const sobraEsteDj = miEquipo.soloPincha && djFijo(equipos).id !== miId && partida.pinchaId;
   return [
     `<section class="tarjeta centrada">
       ${dibujarCaracol(170)}
-      <h2 tabindex="-1">Entráis en la próxima canción</h2>
+      <h2 tabindex="-1">${sobraEsteDj ? 'Ya hay otro DJ fijo' : 'Entráis en la próxima canción'}</h2>
+      ${sobraEsteDj ? '<p>Para jugar, salid y entrad sin marcar «solo pincha».</p>' : ''}
     </section>`,
     marcador(),
     botonSustituirDj(),

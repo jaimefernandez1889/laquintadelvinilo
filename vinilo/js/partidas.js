@@ -137,8 +137,9 @@ export function dejarPartida() {
   mazoEnMemoria = { id: null, canciones: null };
 }
 
-export async function existePartida(codigo) {
-  return leerPartida(await raiz.child(`partidas/${codigo}`).get()) !== null;
+/** Estado actual en el servidor, o null si la partida no existe. */
+export async function consultarPartida(codigo) {
+  return leerPartida(await raiz.child(`partidas/${codigo}`).get());
 }
 
 export async function guardarPartidaNueva(codigo, partida, mazo, miId, equipo) {

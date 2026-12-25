@@ -158,13 +158,18 @@ async function arrancar() {
 }
 
 function escucharLoGeneral() {
+  // Al arrancar, Firebase avisa de que no hay conexión antes de conectarse por primera vez.
+  let seHaConectado = false;
   partidas.escucharConexion((hayConexion) => {
-    estado.hayConexion = hayConexion;
+    seHaConectado ||= hayConexion;
+    estado.hayConexion = hayConexion || !seHaConectado;
     pintar();
   });
   partidas.escucharPartidasPublicas(
     (lista) => {
       estado.partidasPublicas = lista;
+      // Si el formulario ya se ve, no desaparece porque alguien abra otra partida.
+      if (lista.length === 0) estado.creandoPartida = true;
       pintar();
     },
     (error) => {
