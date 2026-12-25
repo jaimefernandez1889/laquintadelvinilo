@@ -82,7 +82,23 @@ function conTiempoLimite(promesa) {
 
 const AL_ESCRIBIR = {
   'nombre-equipo': (campo) => (recuerdo.nombreEquipo = campo.value),
-  'canciones-propias': (campo) => (recuerdo.ajustes.cancionesPropias = campo.value),
+  'canciones-propias': (campo) => {
+    recuerdo.ajustes.cancionesPropias = campo.value;
+    pintar(); // Cambia el recuento de canciones
+  },
+  // Si los años se cruzan, el otro se mueve para que el rango siga siendo válido.
+  'desde-anio': (campo) => {
+    const { ajustes } = recuerdo;
+    ajustes.desdeAnio = Number(campo.value);
+    ajustes.hastaAnio = Math.max(ajustes.desdeAnio, ajustes.hastaAnio);
+    pintar();
+  },
+  'hasta-anio': (campo) => {
+    const { ajustes } = recuerdo;
+    ajustes.hastaAnio = Number(campo.value);
+    ajustes.desdeAnio = Math.min(ajustes.desdeAnio, ajustes.hastaAnio);
+    pintar();
+  },
   'respuesta-titulo': (campo) => (recuerdo.borrador.titulo = campo.value),
   'respuesta-artista': (campo) => (recuerdo.borrador.artista = campo.value),
   'respuesta-anio': (campo) => {

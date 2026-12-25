@@ -1,6 +1,8 @@
 // Todo lo que sabe este móvil: lo que llega de Firebase, lo que pasa en pantalla
 // y lo que se recuerda entre visitas.
 
+import { PRIMER_ANIO, ULTIMO_ANIO } from './canciones.js';
+
 const CLAVE_GUARDADO = 'quinta-vinilo-2';
 
 export const estado = {
@@ -29,7 +31,8 @@ export const recuerdo = {
   ajustes: {
     esPublica: true,
     listas: { espanol: true, internacional: true, navidad: true },
-    desdeAnio: 1940,
+    desdeAnio: PRIMER_ANIO,
+    hastaAnio: ULTIMO_ANIO,
     meta: 10,
     cancionesPropias: '',
   },

@@ -65,6 +65,8 @@ function rellenarCampos() {
   const valores = {
     'nombre-equipo': nombreEquipo,
     codigo: estado.codigoEscrito,
+    'desde-anio': String(ajustes.desdeAnio),
+    'hasta-anio': String(ajustes.hastaAnio),
     'canciones-propias': ajustes.cancionesPropias,
     'respuesta-titulo': borrador.titulo,
     'respuesta-artista': borrador.artista,

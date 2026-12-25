@@ -8,6 +8,9 @@ export const FASES = {
   FINAL: 'final',
 };
 
+/** Canciones necesarias para crear una partida. */
+export const MINIMO_DE_CANCIONES = 15;
+
 // --- Equipos -----------------------------------------------------------------
 
 export const buscarEquipo = (equipos, id) => equipos?.find((equipo) => equipo.id === id);

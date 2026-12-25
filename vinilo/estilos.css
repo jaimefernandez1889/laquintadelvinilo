@@ -224,6 +224,7 @@ details[open] > summary::after {
 }
 
 input,
+select,
 textarea {
   width: 100%;
   min-height: 48px;
@@ -247,6 +248,17 @@ textarea {
   letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
+}
+
+.fila-anios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-weight: 900;
+}
+
+.fila-atajos {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
 }
 
 /* Partida */

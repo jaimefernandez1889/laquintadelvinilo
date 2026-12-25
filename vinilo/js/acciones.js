@@ -7,7 +7,6 @@ import * as partidas from './partidas.js';
 import { pintar } from './pintor.js';
 import * as reglas from './reglas.js';
 
-const MINIMO_DE_CANCIONES = 30;
 const LETRAS_DEL_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Sin I ni O, que se confunden
 
 /** Error con un mensaje que se puede enseñar tal cual a quien juega. */
@@ -103,10 +102,15 @@ async function entrar(codigo) {
   abrirPartida(codigo);
 }
 
+function elegirAnios(valor) {
+  const [desdeAnio, hastaAnio] = valor.split('-').map(Number);
+  Object.assign(recuerdo.ajustes, { desdeAnio, hastaAnio });
+}
+
 async function crearPartida() {
   const { ajustes } = recuerdo;
   const canciones = reunirCanciones(ajustes);
-  if (canciones.length < MINIMO_DE_CANCIONES) {
+  if (canciones.length < reglas.MINIMO_DE_CANCIONES) {
     throw new ErrorParaElJugador('Hay muy pocas canciones. Elegid más listas o más años.');
   }
 
@@ -205,7 +209,7 @@ export const ACCIONES = {
   mostrarFormulario: () => (estado.creandoPartida = true),
   elegirAcceso: (valor) => (recuerdo.ajustes.esPublica = valor === 'publica'),
   alternarLista: (clave) => (recuerdo.ajustes.listas[clave] = !recuerdo.ajustes.listas[clave]),
-  elegirDesdeAnio: (anio) => (recuerdo.ajustes.desdeAnio = Number(anio)),
+  elegirAnios,
   elegirMeta: (meta) => (recuerdo.ajustes.meta = Number(meta)),
   crearPartida,
   entrarEnPublica: entrar,

@@ -1,7 +1,7 @@
 // Cada pantalla devuelve una lista de trozos de HTML. El pintor solo repinta
 // los trozos que cambian, para no borrar lo que alguien está escribiendo.
 
-import { LISTAS } from './canciones.js';
+import { LISTAS, PRIMER_ANIO, ULTIMO_ANIO, reunirCanciones } from './canciones.js';
 import {
   INSTRUCCIONES,
   boton,
@@ -17,6 +17,7 @@ import { dibujarCaracol } from './dibujos.js';
 import { crearBorrador, estado, recuerdo } from './estado.js';
 import {
   FASES,
+  MINIMO_DE_CANCIONES,
   buscarEquipo,
   clasificacion,
   equiposQueAdivinan,
@@ -26,6 +27,9 @@ import {
   respuestaActual,
   sePuedeEmpezar,
 } from './reglas.js';
+
+/** Por debajo de esta cantidad, una partida puede quedarse sin canciones. */
+const POCAS_CANCIONES = 40;
 
 /** Decide qué pantalla toca según el estado de la partida y el papel de este equipo. */
 export function elegirPantalla() {
@@ -98,7 +102,9 @@ function inicio() {
       </div>
     </section>`,
     mostrarFormulario ? ajustesDePartida() : '',
+    mostrarFormulario ? rangoDeAnios() : '',
     mostrarFormulario ? cancionesPropias() : '',
+    mostrarFormulario ? recuentoDeCanciones() : '',
     botonDeCrear(mostrarFormulario, partidasPublicas),
     INSTRUCCIONES,
     '<p class="nota"><a href="../">Ver todos los juegos</a></p>',
@@ -115,15 +121,10 @@ function listaDePartidas(partidas) {
 }
 
 function ajustesDePartida() {
-  const { esPublica, listas, desdeAnio, meta } = recuerdo.ajustes;
+  const { esPublica, listas, meta } = recuerdo.ajustes;
   const explicacion = esPublica
     ? 'Sale en la lista y entra cualquiera.'
     : 'No sale en la lista. Se entra con el código o el enlace.';
-  const anios = [
-    [1940, 'Todas'],
-    [1980, '1980'],
-    [2000, '2000'],
-  ];
 
   return `
     <section class="tarjeta">
@@ -140,15 +141,48 @@ function ajustesDePartida() {
           .map(([clave, { nombre }]) => opcion('alternarLista', nombre, listas[clave], clave))
           .join('')}
       </div>
-      <b>Desde qué año</b>
-      <div class="fila">
-        ${anios.map(([anio, texto]) => opcion('elegirDesdeAnio', texto, desdeAnio === anio, anio)).join('')}
-      </div>
       <b>Farolillos para ganar</b>
       <div class="fila">
         ${[6, 10, 15].map((cantidad) => opcion('elegirMeta', cantidad, meta === cantidad, cantidad)).join('')}
       </div>
     </section>`;
+}
+
+const ATAJOS_DE_ANIOS = [
+  ['Todos', PRIMER_ANIO, ULTIMO_ANIO],
+  ['Años 70', 1970, 1979],
+  ['Años 80', 1980, 1989],
+  ['Años 90', 1990, 1999],
+  ['Los 2000', 2000, 2009],
+  ['Desde 2010', 2010, ULTIMO_ANIO],
+];
+
+function rangoDeAnios() {
+  const cantidad = ULTIMO_ANIO - PRIMER_ANIO + 1;
+  const anios = Array.from({ length: cantidad }, (_, i) => `<option>${PRIMER_ANIO + i}</option>`).join('');
+  const atajos = ATAJOS_DE_ANIOS.map(([texto, desde, hasta]) =>
+    boton('elegirAnios', texto, { valor: `${desde}-${hasta}` }),
+  );
+  return `
+    <section class="tarjeta">
+      <h3>Años de las canciones</h3>
+      <div class="fila-anios">
+        <label for="desde-anio">Desde <select id="desde-anio">${anios}</select></label>
+        <label for="hasta-anio">Hasta <select id="hasta-anio">${anios}</select></label>
+      </div>
+      <p class="nota">Los dos años están incluidos. También podéis usar un atajo:</p>
+      <div class="fila fila-atajos">${atajos.join('')}</div>
+    </section>`;
+}
+
+function recuentoDeCanciones() {
+  const cantidad = reunirCanciones(recuerdo.ajustes).length;
+  const canciones = cantidad === 1 ? '1 canción' : `${cantidad} canciones`;
+  if (cantidad < MINIMO_DE_CANCIONES) {
+    return `<p><b>${canciones}.</b> Hacen falta al menos ${MINIMO_DE_CANCIONES}: ampliad los años o las listas.</p>`;
+  }
+  const aviso = cantidad < POCAS_CANCIONES ? ' Si se acaban, gana quien más farolillos tenga.' : '';
+  return `<p><b>${canciones} con estos ajustes.</b>${aviso}</p>`;
 }
 
 const cancionesPropias = () => `
