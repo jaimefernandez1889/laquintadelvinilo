@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "vinilo": {
+      "lista": {
+        ".read": "auth != null",
+        ".indexOn": ["at"],
+        "$code": {
+          ".write": "auth != null && (!root.child('vinilo/partidas/' + $code).exists() || root.child('vinilo/equipos/' + $code + '/' + auth.uid).exists() || root.child('vinilo/partidas/' + $code + '/at').val() < now - 86400000)",
+          ".validate": "newData.hasChildren(['at', 'n']) && newData.parent().parent().child('partidas/' + $code).exists()",
+          "at": { ".validate": "newData.val() === now" },
+          "n": { ".validate": "newData.isString() && newData.val().length <= 24" },
+          "$otro": { ".validate": false }
+        }
+      },
+      "partidas": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && $code.matches(/^[A-Z]{6}$/) && ((!data.exists() && newData.exists()) || root.child('vinilo/equipos/' + $code + '/' + auth.uid).exists() || data.child('at').val() < now - 86400000)",
+          ".validate": "newData.hasChildren(['at', 'rev', 'j']) && (!data.exists() || newData.child('rev').val() > data.child('rev').val())",
+          "at": { ".validate": "newData.val() === now" },
+          "rev": { ".validate": "newData.isNumber()" },
+          "j": { ".validate": "newData.isString() && newData.val().length < 100000" },
+          "$otro": { ".validate": false }
+        }
+      },
+      "mazos": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!root.child('vinilo/partidas/' + $code).exists() || root.child('vinilo/equipos/' + $code + '/' + auth.uid).exists() || root.child('vinilo/partidas/' + $code + '/at').val() < now - 86400000)",
+          ".validate": "newData.hasChildren(['id', 'j']) && newData.parent().parent().child('partidas/' + $code).exists()",
+          "id": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "j": { ".validate": "newData.isString() && newData.val().length < 200000" },
+          "$otro": { ".validate": false }
+        }
+      },
+      "equipos": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && !newData.exists() && (data.child(auth.uid).exists() || root.child('vinilo/partidas/' + $code + '/at').val() < now - 86400000)",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid",
+            ".validate": "newData.isString() && newData.val().length < 2000 && newData.parent().parent().parent().child('partidas/' + $code).exists()"
+          }
+        }
+      }
+    }
+  }
+}

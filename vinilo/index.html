@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La Quinta del Vinilo</title>
+<meta name="description" content="Juego de canciones por equipos: suena un tema y lo colocáis por su año. Un móvil por equipo.">
+<meta property="og:title" content="La Quinta del Vinilo">
+<meta property="og:description" content="Suena un tema. ¿De qué año es? Entrad con vuestro equipo.">
+<meta property="og:image" content="https://jaimefernandez1889.github.io/laquintadelvinilo/vinilo/portada.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc83a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc83a,#0f3a4a);--ink:light-dark(#18323f,#fff6df);--card:light-dark(#fff,#195468);--soft:light-dark(#ffe7a3,#12465a);--red:#d3263f;--teal:light-dark(#08707c,#7fdce0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.year{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:44px}h2{font-size:32px;outline:0}h3{margin:0;font-size:18px;font-weight:900}p{margin:0}
+button,input,textarea,a.b{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.flags{display:block;width:100%;height:54px}
+main{max-width:620px;margin:auto;padding:4px 16px 48px;display:grid;gap:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px}
+.hero svg{width:100%}
+.card{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:12px}
+.b{display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 16px;border:0;border-radius:14px;background:var(--soft);font-weight:900;text-align:center;text-decoration:none;cursor:pointer}
+.b.go{background:var(--red);color:#fff;font-size:19px;min-height:58px}
+.b[aria-pressed=true]{background:light-dark(#08707c,#7fdce0);color:light-dark(#fff,#0f3a4a)}
+.b:disabled{opacity:.45;cursor:default}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+input,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--soft);border-radius:12px;background:var(--bg);font-weight:700}
+.team{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}
+.lamps{display:flex;flex-wrap:wrap;gap:3px}.lamps svg{width:19px;height:27px}
+.score{display:grid;gap:2px}.score b{overflow-wrap:anywhere}
+.tl{display:grid;gap:8px}
+.song{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px;line-height:1.25}
+.song .year{font-size:28px;color:var(--teal)}
+.slot{min-height:46px;background:transparent;border:2px dashed var(--ink)}
+.slot[aria-pressed=true]{border-style:solid}
+.big{text-align:center;justify-items:center}.big .year{font-size:84px;color:var(--teal)}
+.title{font-size:26px;font-weight:900;line-height:1.15}
+.small{font-size:15px}summary{font-weight:900;min-height:44px;cursor:pointer;display:flex;align-items:center}
+ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.code{text-transform:uppercase;font-size:28px;text-align:center;letter-spacing:.2em}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.25;overflow-wrap:anywhere}.acts{display:flex;gap:8px;flex:none}.bar .b{background:var(--card)}summary::after{content:"+";margin-left:auto;font-size:24px}details[open]>summary::after{content:"−"}
+.big .codigo{font-size:56px}.code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.code-row .code{letter-spacing:.12em}a{color:inherit}
+.alert{position:sticky;top:8px;border:3px solid var(--red);font-weight:900}.part:has(.alert){position:sticky;top:8px;z-index:2}.part{display:grid;gap:12px}.part:empty{display:none}.res{display:grid;gap:6px}.res p{overflow-wrap:anywhere}
+.quiet{background:transparent;text-decoration:underline}
+</style>
+<svg class="flags" viewBox="0 0 400 54" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 6Q100 26 200 10T400 8" fill="none" stroke="#18323f" stroke-width="2"/><g id="fl"></g></svg>
+<main id="app"></main>
+<noscript>Este juego necesita JavaScript.</noscript>
+<script src="../comun/firebase-app-compat.js"></script>
+<script src="../comun/firebase-auth-compat.js"></script>
+<script src="../comun/firebase-database-compat.js"></script>
+<script src="../comun/config.js"></script>
+<script src="canciones.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
