@@ -1,0 +1,321 @@
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#ffc83a, #0f3a4a);
+  --tinta: light-dark(#18323f, #fff6df);
+  --tarjeta: light-dark(#fff, #195468);
+  --suave: light-dark(#ffe7a3, #12465a);
+  --rojo: #d3263f;
+  --turquesa: light-dark(#08707c, #7fdce0);
+  --sobre-turquesa: light-dark(#fff, #0f3a4a);
+  --letra-titulos: 'Lilita One', Impact, sans-serif;
+}
+
+/* Base */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font:
+    500 17px/1.5 Nunito,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--letra-titulos);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+h1 {
+  font-size: 44px;
+}
+
+h2 {
+  font-size: 32px;
+  outline: 0;
+}
+
+h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+p {
+  margin: 0;
+}
+
+ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+a {
+  color: inherit;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 24px;
+}
+
+details[open] > summary::after {
+  content: '−';
+}
+
+:focus-visible {
+  outline: 3px solid var(--turquesa);
+  outline-offset: 2px;
+}
+
+/* Estructura */
+.cuerda {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+
+#juego {
+  display: grid;
+  gap: 16px;
+  max-width: 620px;
+  margin: auto;
+  padding: 4px 16px 48px;
+}
+
+.trozo {
+  display: grid;
+  gap: 12px;
+}
+
+.trozo:empty {
+  display: none;
+}
+
+.cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 8px;
+}
+
+.cabecera svg {
+  width: 100%;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--tarjeta);
+}
+
+.centrada {
+  justify-items: center;
+  text-align: center;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.nota {
+  font-size: 15px;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.barra-botones {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.barra .boton {
+  background: var(--tarjeta);
+}
+
+.trozo:has(.alerta) {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+}
+
+.alerta {
+  border: 3px solid var(--rojo);
+  font-weight: 900;
+}
+
+/* Botones y campos */
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--suave);
+  color: inherit;
+  font: inherit;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton.principal {
+  min-height: 58px;
+  background: var(--rojo);
+  color: #fff;
+  font-size: 19px;
+}
+
+.boton.discreto {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.boton.hueco {
+  min-height: 46px;
+  border: 2px dashed var(--tinta);
+  background: transparent;
+}
+
+.boton[aria-pressed='true'] {
+  border-style: solid;
+  background: var(--turquesa);
+  color: var(--sobre-turquesa);
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+input,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid var(--suave);
+  border-radius: 12px;
+  background: var(--fondo);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.fila-codigo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.entrada-codigo {
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Partida */
+.codigo,
+.anio {
+  color: var(--turquesa);
+  font-family: var(--letra-titulos);
+  line-height: 1.05;
+}
+
+.codigo {
+  font-size: 56px;
+}
+
+.anio {
+  font-size: 28px;
+}
+
+.anio-grande {
+  font-size: 84px;
+}
+
+.titulo-cancion {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.linea {
+  display: grid;
+  gap: 8px;
+}
+
+.cancion {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--tarjeta);
+  line-height: 1.25;
+}
+
+.puntuacion {
+  display: grid;
+  gap: 2px;
+}
+
+.puntuacion b {
+  overflow-wrap: anywhere;
+}
+
+.farolillos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.farolillos svg {
+  width: 19px;
+  height: 27px;
+}
+
+.resultado {
+  display: grid;
+  gap: 6px;
+}
+
+.resultado p {
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,7 @@
-// Una canción por línea: Título|Artista|Año
-const IN=`You're the One That I Want|John Travolta y Olivia Newton-John|1978
+// Listas de canciones. Una por línea: Título|Artista|Año
+
+const INTERNACIONAL = `
+You're the One That I Want|John Travolta y Olivia Newton-John|1978
 Vamos a la playa|Righeira|1983
 Flashdance... What a Feeling|Irene Cara|1983
 Footloose|Kenny Loggins|1984
@@ -90,8 +92,11 @@ Zitti e buoni|Måneskin|2021
 As It Was|Harry Styles|2022
 Flowers|Miley Cyrus|2023
 Espresso|Sabrina Carpenter|2024
-Golden|HUNTR/X|2025`;
-const ES=`Quince años tiene mi amor|Dúo Dinámico|1960
+Golden|HUNTR/X|2025
+`;
+
+const EN_ESPANOL = `
+Quince años tiene mi amor|Dúo Dinámico|1960
 Te quiero, te quiero|Nino Bravo|1970
 Un ramito de violetas|Cecilia|1975
 Don Diablo|Miguel Bosé|1980
@@ -199,14 +204,41 @@ Music Sessions 52 (Quédate)|Bizarrap y Quevedo|2022
 Tití me preguntó|Bad Bunny|2022
 Provenza|Karol G|2022
 Music Sessions 53|Bizarrap y Shakira|2023
-DtMF|Bad Bunny|2025`;
-const NA=`White Christmas|Bing Crosby|1942
+DtMF|Bad Bunny|2025
+`;
+
+const NAVIDAD = `
+White Christmas|Bing Crosby|1942
 Jingle Bell Rock|Bobby Helms|1957
 Feliz Navidad|José Feliciano|1970
 Happy Xmas (War Is Over)|John Lennon y Yoko Ono|1971
 Last Christmas|Wham!|1984
 Do They Know It's Christmas?|Band Aid|1984
-All I Want for Christmas Is You|Mariah Carey|1994`;
-const parse=t=>t.split('\n').map(l=>l.split(/[|;]/).map(x=>x.trim())).filter(a=>a[0]&&a[1]&&/^(1[89]|20)\d\d$/.test(a[2])).map(([t,a,y])=>({t,a,y:+y}));
-const PACK={es:['En español',ES],in:['Internacional',IN],na:['Navidad',NA]};
-const SNAIL=`<svg viewBox="0 0 160 130" role="img" aria-label="Caracol con un vinilo por concha"><ellipse cx="80" cy="121" rx="72" ry="6" fill="#18323f" opacity=".2"/><path d="M8 118Q30 98 70 100Q108 104 112 70Q114 48 130 48Q149 50 147 72Q146 118 104 119Z" fill="#ff8f6b"/><path d="M8 118Q60 110 104 113Q136 110 147 76Q146 118 104 119Z" fill="#d3263f" opacity=".45"/><path d="M127 50L120 24M139 51L146 26" stroke="#ff8f6b" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="22" r="8" fill="#fff"/><circle cx="146" cy="24" r="8" fill="#fff"/><circle cx="122" cy="23" r="3.5" fill="#18323f"/><circle cx="148" cy="25" r="3.5" fill="#18323f"/><path d="M126 77Q134 85 141 75" fill="none" stroke="#18323f" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="62" r="49" fill="#18323f"/><g fill="none" stroke="#4d7180" stroke-width="1.5"><circle cx="62" cy="62" r="42"/><circle cx="62" cy="62" r="35"/><circle cx="62" cy="62" r="28"/></g><path d="M62 62L29 29A47 47 0 0 1 50 17Z" fill="#fff" opacity=".18"/><circle cx="62" cy="62" r="19" fill="#08707c"/><circle cx="62" cy="62" r="4" fill="#ffc83a"/></svg>`;
+All I Want for Christmas Is You|Mariah Carey|1994
+`;
+
+export const LISTAS = {
+  espanol: { nombre: 'En español', texto: EN_ESPANOL },
+  internacional: { nombre: 'Internacional', texto: INTERNACIONAL },
+  navidad: { nombre: 'Navidad', texto: NAVIDAD },
+};
+
+const ANIO_VALIDO = /^(1[89]|20)\d\d$/;
+
+/** Convierte un texto en canciones. Admite "|" o ";" como separador e ignora las líneas mal escritas. */
+export function leerCanciones(texto) {
+  return texto
+    .split('\n')
+    .map((linea) => linea.split(/[|;]/).map((parte) => parte.trim()))
+    .filter(([titulo, artista, anio]) => titulo && artista && ANIO_VALIDO.test(anio))
+    .map(([titulo, artista, anio]) => ({ titulo, artista, anio: Number(anio) }));
+}
+
+/** Junta las listas elegidas y las canciones propias, a partir del año indicado. */
+export function reunirCanciones({ listas, cancionesPropias, desdeAnio }) {
+  const elegidas = Object.keys(LISTAS).filter((clave) => listas[clave]);
+  return [
+    ...elegidas.flatMap((clave) => leerCanciones(LISTAS[clave].texto)),
+    ...leerCanciones(cancionesPropias),
+  ].filter((cancion) => cancion.anio >= desdeAnio);
+}
