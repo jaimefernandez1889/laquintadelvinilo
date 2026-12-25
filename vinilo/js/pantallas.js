@@ -103,8 +103,8 @@ function inicio() {
     </section>`,
     mostrarFormulario ? ajustesDePartida() : '',
     mostrarFormulario ? rangoDeAnios() : '',
-    mostrarFormulario ? cancionesPropias() : '',
     mostrarFormulario ? recuentoDeCanciones() : '',
+    mostrarFormulario ? cancionesPropias() : '',
     botonDeCrear(mostrarFormulario, partidasPublicas),
     INSTRUCCIONES,
     '<p class="nota"><a href="../">Ver todos los juegos</a></p>',
@@ -179,10 +179,10 @@ function recuentoDeCanciones() {
   const cantidad = reunirCanciones(recuerdo.ajustes).length;
   const canciones = cantidad === 1 ? '1 canción' : `${cantidad} canciones`;
   if (cantidad < MINIMO_DE_CANCIONES) {
-    return `<p><b>${canciones}.</b> Hacen falta al menos ${MINIMO_DE_CANCIONES}: ampliad los años o las listas.</p>`;
+    return `<p class="recuento" role="status"><b>${canciones}</b> Hacen falta al menos ${MINIMO_DE_CANCIONES}: ampliad los años o las listas.</p>`;
   }
   const aviso = cantidad < POCAS_CANCIONES ? ' Si se acaban, gana quien más farolillos tenga.' : '';
-  return `<p><b>${canciones} con estos ajustes.</b>${aviso}</p>`;
+  return `<p class="recuento" role="status"><b>${canciones}</b> con estos años y listas.${aviso}</p>`;
 }
 
 const cancionesPropias = () => `

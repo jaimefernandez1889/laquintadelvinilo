@@ -261,6 +261,22 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
 }
 
+.recuento {
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--turquesa);
+  color: var(--sobre-turquesa);
+  text-align: center;
+}
+
+.recuento b {
+  display: block;
+  font-family: var(--letra-titulos);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
 /* Partida */
 .codigo,
 .anio {
