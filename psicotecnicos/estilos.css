@@ -301,6 +301,34 @@ legend {
   white-space: pre-wrap;
 }
 
+/* Ejercicios de figuras */
+.dibujo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.modelo {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 6px;
+}
+
+.dibujadas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dibujadas .opcion {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 0;
+  padding: 12px 8px;
+}
+
 /* Casillas A B C D: se rellenan al marcar */
 .casillas {
   display: flex;

@@ -1,5 +1,6 @@
 // El HTML de cada pantalla.
 
+import { dibujar } from './dibujos.js';
 import { ENTRENAMIENTOS, NIVELES } from './entrenamiento/indice.js';
 import { estado } from './estado.js';
 import { EXAMENES } from './examenes.js';
@@ -141,7 +142,8 @@ function contenido(pregunta) {
       ${pregunta.procedencia ? `<p class="suave">${pregunta.procedencia}</p>` : ''}`;
   }
   return `<p class="enunciado">${esc(pregunta.enunciado)}</p>
-    ${pregunta.cuerpo ? `<p class="cuerpo">${esc(pregunta.cuerpo)}</p>` : ''}`;
+    ${pregunta.cuerpo ? `<p class="cuerpo">${esc(pregunta.cuerpo)}</p>` : ''}
+    ${pregunta.dibujo ? `<div class="modelo">${dibujar(pregunta.dibujo)}</div>` : ''}`;
 }
 
 function opciones(pregunta, parte, marcada, corregida) {
@@ -152,10 +154,10 @@ function opciones(pregunta, parte, marcada, corregida) {
       ).join('')}
     </div>`;
   }
-  return `<div role="group" aria-label="Respuesta">${pregunta.opciones
+  return `<div role="group" aria-label="Respuesta" class="${pregunta.dibujo ? 'dibujadas' : ''}">${pregunta.opciones
     .map((texto, i) => {
       const clase = corregida ? (i === pregunta.correcta ? 'buena' : i === marcada ? 'mala' : '') : '';
-      return boton('marcar', `<span class="letra">${letra(i)}</span><span>${esc(texto)}</span>`, {
+      return boton('marcar', `<span class="letra">${letra(i)}</span>${typeof texto === 'string' ? `<span>${esc(texto)}</span>` : dibujar(texto)}`, {
         valor: i,
         clase: `opcion ${clase}`,
         extra: `aria-pressed="${marcada === i}" ${corregida ? 'disabled' : ''}`,

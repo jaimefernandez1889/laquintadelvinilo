@@ -77,7 +77,7 @@ const ACCIONES = {
   },
   comenzar() {
     const parte = parteActual();
-    Object.assign(estado.prueba, { fase: 'haciendo', actual: 0, hojaAbierta: false });
+    Object.assign(estado.prueba, { fase: 'haciendo', actual: 0, hojaAbierta: true });
     if (parte.segundos) parte.fin = Date.now() + parte.segundos * 1000;
     pintar({ arriba: true });
   },

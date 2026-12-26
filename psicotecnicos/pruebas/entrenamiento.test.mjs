@@ -5,9 +5,10 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { dibujar } from '../js/dibujos.js';
 import { problemaDeCalculo, TODOS_LOS_PROBLEMAS } from '../js/entrenamiento/calculo.js';
 import { codigo } from '../js/entrenamiento/codigos.js';
-import { ENTRENAMIENTOS, prepararPreguntas } from '../js/entrenamiento/indice.js';
+import { clave, ENTRENAMIENTOS, prepararPreguntas } from '../js/entrenamiento/indice.js';
 import { ordenAlfabetico } from '../js/entrenamiento/orden.js';
 import { ABECEDARIO, continuaciones, continuacionesDeLetras } from '../js/entrenamiento/series.js';
 
@@ -44,9 +45,9 @@ for (const [tipo, { generar }] of Object.entries(ENTRENAMIENTOS)) {
     repetir((nivel) => {
       const p = generar(nivel);
       assert.equal(p.opciones.length, 4);
-      assert.equal(new Set(p.opciones).size, 4);
+      assert.equal(new Set(p.opciones.map((o) => JSON.stringify(o))).size, 4);
       assert.ok(p.correcta >= 0 && p.correcta < 4);
-      const todo = [p.enunciado, p.cuerpo ?? '', p.explicacion, ...p.opciones].join(' ');
+      const todo = [p.enunciado, p.cuerpo ?? '', p.explicacion, ...p.opciones.map((o) => (typeof o === 'string' ? o : dibujar(o)))].join(' ');
       assert.doesNotMatch(todo, /undefined|NaN|null|Infinity|\d\.\d{4}/, todo);
     });
   });
@@ -177,7 +178,7 @@ test('un entrenamiento no repite preguntas', () => {
   for (const tipo of ['mezcla', ...Object.keys(ENTRENAMIENTOS)]) {
     for (const nivel of [1, 2, 3]) {
       const preguntas = prepararPreguntas(tipo, nivel, 40);
-      assert.equal(new Set(preguntas.map((p) => `${p.enunciado}|${p.cuerpo ?? p.opciones}`)).size, 40, `${tipo} ${nivel}`);
+      assert.equal(new Set(preguntas.map(clave)).size, 40, `${tipo} ${nivel}`);
     }
   }
 });
