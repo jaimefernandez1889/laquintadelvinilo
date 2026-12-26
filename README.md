@@ -8,7 +8,7 @@ Web de juegos para jugar desde el móvil: https://jaimefernandez1889.github.io/l
 - `comun/`: Firebase y su configuración, compartidos por todos los juegos.
 - `reglas-firebase.json`: reglas de seguridad. Se pegan en Firebase, en Realtime Database > Reglas.
 - `vinilo/`: La Quinta del Vinilo.
-- `psicotecnicos/`: psicotécnicos de Policía Nacional. No es un juego, no usa Firebase y no se enlaza desde la portada.
+- `psicotecnicos/`: psicotécnicos de Policía Nacional. No es un juego, solo usa Firebase para compartir las notas entre dispositivos y no se enlaza desde la portada.
 
 ## Cómo está organizado `vinilo/js`
 
@@ -35,6 +35,8 @@ No hay que compilar nada, pero los módulos necesitan un servidor:
 
 Usa la base de datos real. Si el acceso falla, hay que añadir `localhost` en Firebase, en Authentication > Settings > Authorized domains.
 
+Si cambia `reglas-firebase.json`, hay que pegarlo a mano en Firebase, en Realtime Database > Reglas.
+
 ## Añadir un juego
 
 Crear su carpeta con su `index.html` y añadir su tarjeta en la portada. Si guarda datos, usa su propia rama en Firebase y sus propias reglas.
@@ -46,6 +48,10 @@ Crear su carpeta con su `index.html` y añadir su tarjeta en la portada. Si guar
 - El simulacro (`crearSimulacro` en `js/pruebas.js`) saca 40 preguntas al azar de los ejercicios ómnibus de cuatro opciones que sí puntúan.
 - `js/entrenamiento/`: generadores de ejercicios. La respuesta se calcula y los ejercicios ambiguos se descartan.
 - `js/dibujos.js`: pasa a SVG las figuras giradas, los cubos y los dominós. Los generadores solo guardan los datos.
+- `js/historial.js`: tipo de cada nota, corte orientativo del aprobado y resúmenes.
+- `sw.js`: hace que salga siempre la última versión y guarda una copia para abrir la página sin conexión. Solo afecta a esta carpeta.
+- `js/codigo.js`: el código personal (nombre, apellido y cuatro cifras), que también puede venir en la dirección: `psicotecnicos/#lucia-perez-4827`.
+- `js/sincronizar.js` junta las notas de varios dispositivos y `js/nube.js` es lo único que habla con Firebase. Usa la rama `psicotecnicos`, aparte de la del vinilo.
 - `js/pruebas.js` prepara y corrige, `js/nota.js` tiene la fórmula, `js/pantallas.js` el HTML y `js/estado.js` lo que recuerda el navegador.
 
 Para añadir un entrenamiento: su generador y una línea en `js/entrenamiento/indice.js`. Después, pasar las pruebas:

@@ -2,6 +2,22 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "psicotecnicos": {
+      "$clave": {
+        ".read": "auth != null && $clave.matches(/^[a-f0-9]{64}$/)",
+        "creado": {
+          ".write": "auth != null && $clave.matches(/^[a-f0-9]{64}$/) && !data.exists()",
+          ".validate": "newData.val() === now"
+        },
+        "notas": {
+          "$id": {
+            ".write": "auth != null && $clave.matches(/^[a-f0-9]{64}$/) && (!data.exists() || !newData.exists())",
+            ".validate": "$id.matches(/^[0-9]{13}-[a-z0-9]{4}$/) && newData.isString() && newData.val().length < 600 && newData.parent().parent().child('creado').exists()"
+          }
+        },
+        "$otro": { ".validate": false }
+      }
+    },
     "vinilo": {
       "lista": {
         ".read": "auth != null",

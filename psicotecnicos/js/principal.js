@@ -1,8 +1,10 @@
 // Punto de entrada: atiende los toques, lleva el reloj y pinta.
 
+import { direccionDe, leerDireccion, normalizar } from './codigo.js';
 import { apuntarNota, estado, guardarPrueba } from './estado.js';
-import { escribirTiempo, pantallaActual } from './pantallas.js';
+import { escribirTiempo, pantallaActual, ultimasNotas } from './pantallas.js';
 import { corregirPrueba, crearEntrenamiento, crearExamen, crearSimulacro } from './pruebas.js';
+import { avisarA, conectar, sincronizar, soltar } from './sincronizar.js';
 
 const POCO_TIEMPO = 60;
 const contenedor = document.getElementById('app');
@@ -49,6 +51,54 @@ function vigilarReloj() {
   }
 }
 
+// --- Código personal ---------------------------------------------------------------
+
+async function usarCodigo(opciones) {
+  const { formulario } = estado;
+  if (formulario.aviso === 'buscando') return;
+  formulario.aviso = 'buscando';
+  pintar();
+  try {
+    formulario.aviso = (await conectar(formulario, opciones)) ? null : 'noExiste';
+  } catch (error) {
+    console.warn('No se ha podido entrar con el código:', error);
+    formulario.aviso = 'fallo';
+  }
+  // Con otro código guardado, un enlace que no vale no echa a nadie de su historial.
+  if (formulario.aviso && estado.codigo) formulario.aviso = null;
+  ponerDireccion();
+  if (!estado.prueba) pintar({ arriba: !formulario.aviso });
+}
+
+// La dirección lleva siempre el código con el que se ha entrado.
+function ponerDireccion() {
+  const { pathname, search } = window.location;
+  window.history.replaceState(null, '', `${pathname}${search}${estado.codigo ? direccionDe(estado.codigo) : ''}`);
+}
+
+function entrarPorLaDireccion() {
+  if (estado.prueba) return;
+  const suyo = leerDireccion(window.location.hash);
+  if (suyo && (!estado.codigo || normalizar(suyo) !== normalizar(estado.codigo))) {
+    Object.assign(estado.formulario, suyo);
+    usarCodigo();
+  } else {
+    ponerDireccion();
+    sincronizar();
+  }
+}
+
+// Repinta solo lo que enseña notas, para no molestar en mitad de una prueba ni
+// perder lo que se estuviera eligiendo en la portada.
+function alSincronizar() {
+  if (estado.prueba) return;
+  const ultimas = document.getElementById('ultimas');
+  if (estado.historial !== null) pintar();
+  else if (ultimas) ultimas.innerHTML = ultimasNotas();
+}
+
+avisarA(alSincronizar);
+
 // --- Acciones --------------------------------------------------------------------
 
 function entregarParte() {
@@ -60,7 +110,8 @@ function entregarParte() {
     prueba.fase = 'resultado';
     const { nota, aciertos, preguntas, errores } = corregirPrueba(prueba);
     if (aciertos + errores > 0) {
-      apuntarNota({ fecha: Date.now(), titulo: prueba.titulo, nota, aciertos, preguntas, ajustes: prueba.ajustes });
+      apuntarNota({ fecha: Date.now(), clase: prueba.clase, titulo: prueba.titulo, nota, aciertos, errores, preguntas, ajustes: prueba.ajustes });
+      sincronizar();
     }
   }
   pintar({ arriba: true });
@@ -73,6 +124,37 @@ const ACCIONES = {
   },
   simulacro() {
     estado.prueba = crearSimulacro();
+    pintar({ arriba: true });
+  },
+  historial(filtro) {
+    const seguia = estado.historial !== null;
+    estado.historial = filtro;
+    pintar({ arriba: !seguia });
+  },
+  sincronizar,
+  pedirCodigo() {
+    Object.assign(estado, { sinCodigo: false, historial: null });
+    pintar({ arriba: true });
+  },
+  sinCodigo() {
+    estado.sinCodigo = true;
+    pintar({ arriba: true });
+  },
+  async soltarCodigo() {
+    if (!window.confirm('Este dispositivo dejará de mostrar tus notas. Volverán a salir cuando pongas tu código. ¿Salir?')) return;
+    try {
+      await soltar();
+    } catch {
+      window.alert('Ahora no hay conexión para guardar tus notas, así que no se puede salir. Prueba más tarde.');
+      return;
+    }
+    Object.assign(estado, { historial: null, sinCodigo: false, formulario: { nombre: '', numero: '', aviso: null } });
+    ponerDireccion();
+    pintar({ arriba: true });
+  },
+  crearCodigo: () => usarCodigo({ crear: true }),
+  inicio() {
+    estado.historial = null;
     pintar({ arriba: true });
   },
   comenzar() {
@@ -131,6 +213,12 @@ contenedor.addEventListener('click', (evento) => {
 
 contenedor.addEventListener('submit', (evento) => {
   evento.preventDefault();
+  if (evento.target.id === 'codigo') {
+    const datos = Object.fromEntries(new FormData(evento.target));
+    Object.assign(estado.formulario, { nombre: datos.nombre.trim().replace(/\s+/g, ' '), numero: datos.numero });
+    usarCodigo();
+    return;
+  }
   estado.prueba = crearEntrenamiento(Object.fromEntries(new FormData(evento.target)));
   pintar({ arriba: true });
 });
@@ -147,7 +235,20 @@ contenedor.addEventListener(
 );
 
 setInterval(vigilarReloj, 500);
-document.addEventListener('visibilitychange', vigilarReloj);
+
+// Al volver a la página después de un rato: si está en la portada se recarga, por si
+// hay una versión nueva, y si no, solo se traen las notas de otros dispositivos.
+const RATO = 30 * 60 * 1000;
+let ocultaDesde = Date.now();
+document.addEventListener('visibilitychange', () => {
+  vigilarReloj();
+  if (document.hidden) ocultaDesde = Date.now();
+  else if (Date.now() - ocultaDesde > RATO && !estado.prueba && estado.historial === null) window.location.reload();
+  else sincronizar();
+});
+window.addEventListener('online', sincronizar);
+window.addEventListener('hashchange', entrarPorLaDireccion);
+navigator.serviceWorker?.register('sw.js').catch((error) => console.warn('Sin copia para usar sin conexión:', error));
 
 try {
   pintar();
@@ -158,3 +259,4 @@ try {
   estado.prueba = null;
   pintar();
 }
+entrarPorLaDireccion();

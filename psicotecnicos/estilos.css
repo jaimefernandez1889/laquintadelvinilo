@@ -474,6 +474,155 @@ td:first-child {
   color: var(--ambar);
 }
 
+/* Código personal */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.campos label {
+  font-weight: 700;
+}
+
+.campos input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--gris);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.campos input:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 1px;
+}
+
+/* Historial */
+.filtros {
+  gap: 8px;
+}
+
+.filtros button {
+  padding: 6px 11px;
+  font-size: 16px;
+}
+
+.notas li {
+  flex-wrap: nowrap;
+}
+
+.marcador {
+  flex: none;
+  text-align: right;
+}
+
+.marcador b {
+  display: block;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.aprobado,
+.suspenso {
+  font-weight: 700;
+}
+
+.aprobado {
+  color: var(--bien);
+}
+
+.suspenso {
+  color: var(--mal);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.cifras b {
+  display: block;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* La línea se estira con la caja; los puntos y los números no */
+.grafica {
+  position: relative;
+  margin: 24px 8px 12px 0;
+  padding-left: 30px;
+}
+
+.eje {
+  position: absolute;
+  left: 0;
+  width: 20px;
+  color: var(--gris);
+  font-size: 14px;
+  line-height: 1;
+  text-align: right;
+  transform: translateY(-50%);
+}
+
+.lienzo-grafica {
+  position: relative;
+  height: 160px;
+}
+
+.lienzo-grafica svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lienzo-grafica path,
+.lienzo-grafica polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lienzo-grafica polyline {
+  stroke: var(--azul);
+}
+
+.lienzo-grafica .guia {
+  stroke: var(--linea);
+  stroke-width: 1;
+}
+
+.lienzo-grafica .corte {
+  stroke: var(--gris);
+  stroke-dasharray: 5 4;
+}
+
+.toque {
+  position: absolute;
+  inset-block: 0;
+}
+
+.toque i {
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--papel);
+  border-radius: 50%;
+  background: var(--azul);
+  box-sizing: content-box;
+  transform: translate(-50%, -50%);
+}
+
 @media (max-width: 480px) {
   h1 {
     font-size: 26px;

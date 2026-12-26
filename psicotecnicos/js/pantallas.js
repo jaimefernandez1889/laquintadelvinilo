@@ -2,8 +2,9 @@
 
 import { dibujar } from './dibujos.js';
 import { ENTRENAMIENTOS, NIVELES } from './entrenamiento/indice.js';
-import { estado } from './estado.js';
+import { estado, MAXIMO_DE_NOTAS } from './estado.js';
 import { EXAMENES } from './examenes.js';
+import { aprobada, CORTE, filtrarNotas, resumir, TIPOS_DE_PRUEBA } from './historial.js';
 import { escribirNota } from './nota.js';
 import { corregirPrueba, letra, SIMULACRO, verPregunta } from './pruebas.js';
 
@@ -18,6 +19,34 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 export function escribirTiempo(segundos) {
   const s = Math.max(0, Math.ceil(segundos));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// --- Entrada con el código personal ------------------------------------------------
+
+function entrada() {
+  const { nombre, numero, aviso } = estado.formulario;
+  const buscando = aviso === 'buscando';
+  const mensaje = {
+    buscando: '<p role="status">Buscando tu historial…</p>',
+    fallo: '<p class="veredicto mal" role="alert">Ahora no se ha podido conectar.</p><p>Puedes entrar sin código y ponerlo más tarde: las notas que hagas se añadirán a tu historial.</p>',
+    noExiste: `<p class="veredicto aviso" role="alert">No hay ningún historial de «${esc(nombre)}» con el número ${esc(numero)}.</p>
+      <p>Si es la primera vez, créalo. Si ya lo usas en otro dispositivo, revisa cómo lo escribiste allí.</p>
+      <div class="fila">${boton('crearCodigo', 'Es la primera vez: crear mi historial', { clase: 'principal' })}</div>`,
+  }[aviso];
+  return `
+    <h1 tabindex="-1">Psicotécnicos de Policía Nacional</h1>
+    <form class="caja" id="codigo">
+      <h2>Entra con tu código</h2>
+      <p>Es tu nombre y un número que recuerdes. Con los mismos datos verás tus notas en cualquier dispositivo.${estado.notas.length ? ' Las notas que ya hay en este se añadirán a tu historial.' : ''}</p>
+      <div class="campos">
+        <label>Nombre y apellido<input name="nombre" required maxlength="60" pattern=".*\\S+\\s+\\S+.*" title="Escribe tu nombre y un apellido" autocomplete="off" value="${esc(nombre)}"></label>
+        <label>Número de cuatro cifras<input name="numero" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" title="Cuatro cifras" autocomplete="off" value="${esc(numero)}"></label>
+      </div>
+      <p class="suave">Mejor que no sea tu año de nacimiento: quien sepa los dos datos podría ver tus notas.</p>
+      ${mensaje || ''}
+      <div class="fila"><button class="${aviso === 'noExiste' ? '' : 'principal'}" ${buscando ? 'disabled' : ''}>${aviso === 'noExiste' ? 'Buscar otra vez' : 'Entrar'}</button></div>
+    </form>
+    <div class="fila">${boton('sinCodigo', 'Entrar sin código', { clase: 'enlace' })}</div>`;
 }
 
 // --- Portada -------------------------------------------------------------------
@@ -65,11 +94,12 @@ const eleccion = (nombre, titulo, opciones, elegida) => `
   </fieldset>`;
 
 function portada() {
-  const ultimo = estado.notas.find((n) => n.ajustes)?.ajustes;
+  const ultimo = estado.notas.find(({ ajustes }) => ajustes && (ajustes.tipo === 'mezcla' || ajustes.tipo in ENTRENAMIENTOS))?.ajustes;
   const ajustes = ultimo || { tipo: 'mezcla', nivel: 1, cuantas: 10, modo: 'calma' };
   return `
     <h1 tabindex="-1">Psicotécnicos de Policía Nacional</h1>
     <p>Ejercicios nuevos para entrenar y exámenes reales de la Escala Básica con su tiempo.</p>
+    ${boton('historial', 'Ver tu historial de notas', { valor: 'todo', clase: 'enlace' })}
 
     <section>
       <h2 class="franja">Entrenamiento</h2>
@@ -89,22 +119,122 @@ function portada() {
       ${EXAMENES.map(tarjetaExamen).join('')}
     </section>
 
+    <section id="ultimas">${ultimasNotas()}</section>`;
+}
+
+// Va aparte para poder actualizarla sola cuando llegan notas de otro dispositivo.
+export const ultimasNotas = () =>
+  estado.notas.length
+    ? `<h2 class="franja">Historial</h2>
+      <div class="caja">
+        ${listaDeNotas(estado.notas.slice(0, 5))}
+        <div class="fila">${boton('historial', `Ver todo el historial (${estado.notas.length})`, { valor: 'todo', clase: 'principal' })}</div>
+      </div>`
+    : '';
+
+// --- Historial -----------------------------------------------------------------
+
+const escribirFecha = (fecha) => new Date(fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+const listaDeNotas = (notas) => `<ul class="lista notas">
+  ${notas
+    .map((n) => {
+      const errores = n.errores === undefined ? '' : `, ${plural(n.errores, 'error', 'errores')}`;
+      return `<li>
+        <span>${esc(n.titulo)}<br><span class="suave">${escribirFecha(n.fecha)}<br>${plural(n.aciertos, 'acierto', 'aciertos')}${errores}, de ${n.preguntas} preguntas</span></span>
+        <span class="marcador"><b class="dato">${escribirNota(n.nota)}</b><span class="${aprobada(n) ? 'aprobado' : 'suspenso'}">${aprobada(n) ? 'Aprobado' : 'Suspenso'}</span></span>
+      </li>`;
+    })
+    .join('')}
+</ul>`;
+
+const NOTAS_EN_LA_GRAFICA = 30;
+
+// Las últimas notas, de la más antigua a la más reciente, con la línea del corte.
+function evolucion(notas) {
+  if (notas.length < 3) return '';
+  const ultimas = notas.slice(0, NOTAS_EN_LA_GRAFICA).reverse();
+  const x = (i) => ((i + 0.5) * 100) / ultimas.length;
+  const y = (nota) => 100 - nota * 10;
+  return `<div class="caja">
+    <h2>Evolución</h2>
+    <p class="suave">${ultimas.length < notas.length ? `Las últimas ${ultimas.length} notas` : 'Todas las notas'}, de la más antigua a la más reciente.</p>
+    <div class="grafica" role="img" aria-label="Evolución de la nota: empieza en ${escribirNota(ultimas[0].nota)} y termina en ${escribirNota(ultimas.at(-1).nota)}">
+      <span class="eje" style="top:0">10</span><span class="eje" style="top:50%">5</span><span class="eje" style="top:100%">0</span>
+      <div class="lienzo-grafica">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="guia" d="M0 0H100M0 100H100"/><path class="guia corte" d="M0 50H100"/>
+          <polyline points="${ultimas.map((n, i) => `${x(i)},${y(n.nota)}`).join(' ')}"/>
+        </svg>
+        ${ultimas
+          .map(
+            (n, i) =>
+              `<span class="toque" style="left:${(i * 100) / ultimas.length}%;width:${100 / ultimas.length}%" title="${escribirNota(n.nota)} · ${esc(n.titulo)} · ${escribirFecha(n.fecha)}"><i style="top:${y(n.nota)}%"></i></span>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// El código personal, dentro del historial.
+function codigoPersonal() {
+  const { codigo, sincro } = estado;
+  if (!codigo) {
+    return `<div class="caja">
+      <h2>En varios dispositivos</h2>
+      <p>Has entrado sin código, así que estas notas solo están en este dispositivo.</p>
+      <div class="fila">${boton('pedirCodigo', 'Poner mi código')}</div>
+    </div>`;
+  }
+  const como = {
+    reposo: '',
+    trabajando: 'Sincronizando…',
+    hecho: `Sincronizado a las ${new Date(sincro.hora).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.`,
+    fallo: 'Ahora no se ha podido sincronizar. Tus notas siguen guardadas aquí y se volverá a intentar.',
+  }[sincro.fase];
+  return `<div class="caja">
+    <h2>En varios dispositivos</h2>
+    <p>Has entrado como <b>${esc(codigo.nombre)}</b>, número <b>${esc(codigo.numero)}</b>. Escribe lo mismo en otro dispositivo para ver allí tus notas.</p>
+    <p>La dirección de esta página ya lleva tu código: si la guardas en favoritos o en la pantalla de inicio, entrarás directamente. No la compartas, porque quien la tenga verá tus notas.</p>
+    <p class="suave" role="status">${como}</p>
+    <div class="fila">
+      ${boton('sincronizar', 'Sincronizar ahora', { extra: sincro.fase === 'trabajando' ? 'disabled' : '' })}
+      ${boton('soltarCodigo', 'Salir de este código', { clase: 'enlace' })}
+    </div>
+  </div>`;
+}
+
+function historial() {
+  const filtro = estado.historial;
+  const notas = filtrarNotas(estado.notas, filtro);
+  const cuenta = resumir(notas);
+  const cifra = (nombre, valor) => `<div><span class="suave">${nombre}</span><b>${valor}</b></div>`;
+  return `
+    <h1 tabindex="-1">Historial</h1>
+    <div class="fila filtros" role="group" aria-label="Qué se muestra">
+      ${[['todo', 'Todo'], ...Object.entries(TIPOS_DE_PRUEBA).map(([clase, { varios }]) => [clase, varios])]
+        .map(([valor, texto]) =>
+          boton('historial', `${texto} (${filtrarNotas(estado.notas, valor).length})`, { valor, clase: valor === filtro ? 'principal' : '', extra: `aria-pressed="${valor === filtro}"` }),
+        )
+        .join('')}
+    </div>
     ${
-      estado.notas.length
-        ? `<section>
-            <h2 class="franja">Tus notas</h2>
-            <div class="caja"><ul class="lista" style="margin:0">
-              ${estado.notas
-                .slice(0, 15)
-                .map(
-                  (n) => `<li><span>${esc(n.titulo)}<br><span class="suave">${new Date(n.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. ${plural(n.aciertos, 'acierto', 'aciertos')} de ${n.preguntas}</span></span><b class="dato">${escribirNota(n.nota)}</b></li>`,
-                )
-                .join('')}
-            </ul></div>
-            <p class="suave">Se guardan solo en este dispositivo.</p>
-          </section>`
-        : ''
-    }`;
+      notas.length
+        ? `<div class="caja cifras">
+            ${cifra('Nota media', escribirNota(cuenta.media))}
+            ${cifra('Mejor nota', escribirNota(cuenta.mejor))}
+            ${cifra('Aprobados', cuenta.aprobados)}
+            ${cifra('Suspensos', cuenta.suspensos)}
+          </div>
+          <p class="suave">Aprobado a partir de ${CORTE}. Es orientativo: en la oposición, el mínimo lo decide el tribunal en cada convocatoria.</p>
+          ${evolucion(notas)}
+          <div class="caja"><h2>Todas las notas</h2>${listaDeNotas(notas)}</div>`
+        : `<div class="caja"><p>${estado.notas.length ? 'Todavía no hay ninguna nota de este tipo.' : 'Todavía no hay ninguna nota.'}</p></div>`
+    }
+    ${codigoPersonal()}
+    <p class="suave">Se guardan las últimas ${MAXIMO_DE_NOTAS} notas. Lo que se abandona sin terminar no se apunta.</p>
+    <div class="fila">${boton('inicio', 'Volver al inicio')}</div>`;
 }
 
 // --- Antes de cada ejercicio -----------------------------------------------------
@@ -285,6 +415,9 @@ function resultado(prueba) {
 
 export function pantallaActual() {
   const { prueba } = estado;
-  if (!prueba) return portada();
+  if (!prueba) {
+    if (!estado.codigo && !estado.sinCodigo) return entrada();
+    return estado.historial === null ? portada() : historial();
+  }
   return { instrucciones, haciendo, resultado }[prueba.fase](prueba);
 }
