@@ -31,8 +31,6 @@ export const estado = {
   // { nombre, numero, clave } si las notas se comparten entre dispositivos.
   codigo: leer(CLAVE_CODIGO, null),
   sincro: { fase: 'reposo' },
-  // Ha elegido entrar sin código. Dura hasta que se cierra la página.
-  sinCodigo: false,
   // Lo escrito en la pantalla del código y lo que ha pasado con él.
   formulario: { nombre: '', numero: '', aviso: null },
 };

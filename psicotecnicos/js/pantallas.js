@@ -28,7 +28,7 @@ function entrada() {
   const buscando = aviso === 'buscando';
   const mensaje = {
     buscando: '<p role="status">Buscando tu historial…</p>',
-    fallo: '<p class="veredicto mal" role="alert">Ahora no se ha podido conectar.</p><p>Puedes entrar sin código y ponerlo más tarde: las notas que hagas se añadirán a tu historial.</p>',
+    fallo: '<p class="veredicto mal" role="alert">Ahora no se ha podido conectar.</p><p>Comprueba que tienes internet y vuelve a pulsar «Entrar».</p>',
     noExiste: `<p class="veredicto aviso" role="alert">No hay ningún historial de «${esc(nombre)}» con el número ${esc(numero)}.</p>
       <p>Si es la primera vez, créalo. Si ya lo usas en otro dispositivo, revisa cómo lo escribiste allí.</p>
       <div class="fila">${boton('crearCodigo', 'Es la primera vez: crear mi historial', { clase: 'principal' })}</div>`,
@@ -45,8 +45,7 @@ function entrada() {
       <p class="suave">Mejor que no sea tu año de nacimiento: quien sepa los dos datos podría ver tus notas.</p>
       ${mensaje || ''}
       <div class="fila"><button class="${aviso === 'noExiste' ? '' : 'principal'}" ${buscando ? 'disabled' : ''}>${aviso === 'noExiste' ? 'Buscar otra vez' : 'Entrar'}</button></div>
-    </form>
-    <div class="fila">${boton('sinCodigo', 'Entrar sin código', { clase: 'enlace' })}</div>`;
+    </form>`;
 }
 
 // --- Portada -------------------------------------------------------------------
@@ -180,13 +179,6 @@ function evolucion(notas) {
 // El código personal, dentro del historial.
 function codigoPersonal() {
   const { codigo, sincro } = estado;
-  if (!codigo) {
-    return `<div class="caja">
-      <h2>En varios dispositivos</h2>
-      <p>Has entrado sin código, así que estas notas solo están en este dispositivo.</p>
-      <div class="fila">${boton('pedirCodigo', 'Poner mi código')}</div>
-    </div>`;
-  }
   const como = {
     reposo: '',
     trabajando: 'Sincronizando…',
@@ -416,7 +408,7 @@ function resultado(prueba) {
 export function pantallaActual() {
   const { prueba } = estado;
   if (!prueba) {
-    if (!estado.codigo && !estado.sinCodigo) return entrada();
+    if (!estado.codigo) return entrada();
     return estado.historial === null ? portada() : historial();
   }
   return { instrucciones, haciendo, resultado }[prueba.fase](prueba);

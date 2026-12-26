@@ -132,14 +132,6 @@ const ACCIONES = {
     pintar({ arriba: !seguia });
   },
   sincronizar,
-  pedirCodigo() {
-    Object.assign(estado, { sinCodigo: false, historial: null });
-    pintar({ arriba: true });
-  },
-  sinCodigo() {
-    estado.sinCodigo = true;
-    pintar({ arriba: true });
-  },
   async soltarCodigo() {
     if (!window.confirm('Este dispositivo dejará de mostrar tus notas. Volverán a salir cuando pongas tu código. ¿Salir?')) return;
     try {
@@ -148,7 +140,7 @@ const ACCIONES = {
       window.alert('Ahora no hay conexión para guardar tus notas, así que no se puede salir. Prueba más tarde.');
       return;
     }
-    Object.assign(estado, { historial: null, sinCodigo: false, formulario: { nombre: '', numero: '', aviso: null } });
+    Object.assign(estado, { historial: null, formulario: { nombre: '', numero: '', aviso: null } });
     ponerDireccion();
     pintar({ arriba: true });
   },
