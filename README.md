@@ -8,6 +8,7 @@ Web de juegos para jugar desde el móvil: https://jaimefernandez1889.github.io/l
 - `comun/`: Firebase y su configuración, compartidos por todos los juegos.
 - `reglas-firebase.json`: reglas de seguridad. Se pegan en Firebase, en Realtime Database > Reglas.
 - `vinilo/`: La Quinta del Vinilo.
+- `psicotecnicos/`: psicotécnicos de Policía Nacional. No es un juego, no usa Firebase y no se enlaza desde la portada.
 
 ## Cómo está organizado `vinilo/js`
 
@@ -37,3 +38,14 @@ Usa la base de datos real. Si el acceso falla, hay que añadir `localhost` en Fi
 ## Añadir un juego
 
 Crear su carpeta con su `index.html` y añadir su tarjeta en la portada. Si guarda datos, usa su propia rama en Firebase y sus propias reglas.
+
+## Psicotécnicos
+
+- `examenes/`: cada pregunta de los exámenes reales es una imagen recortada del cuadernillo original.
+- `js/examenes.js`: claves, tiempos y explicaciones de esos exámenes. Una pregunta con `noPuntuan` se ve pero no cuenta.
+- `js/entrenamiento/`: generadores de ejercicios. La respuesta se calcula y los ejercicios ambiguos se descartan.
+- `js/pruebas.js` prepara y corrige, `js/nota.js` tiene la fórmula, `js/pantallas.js` el HTML y `js/estado.js` lo que recuerda el navegador.
+
+Para añadir un entrenamiento: su generador y una línea en `js/entrenamiento/indice.js`. Después, pasar las pruebas:
+
+    node --test 'psicotecnicos/pruebas/*.test.mjs'

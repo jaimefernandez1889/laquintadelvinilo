@@ -1,0 +1,452 @@
+/* El aspecto parte de la hoja de respuestas A9: rojo de impresión, papel blanco
+   y casillas que se rellenan de negro. Solo hay tema claro porque los
+   cuadernillos son imágenes sobre blanco. */
+:root {
+  color-scheme: light;
+  --papel: #fff;
+  --mesa: #f6f1ef;
+  --tinta: #1e1a1a;
+  --gris: #645b59;
+  --rojo: #b8321f;
+  --rosa: #f8dfd9;
+  --linea: #dcb8b0;
+  --bien: #1c6b3c;
+  --bien-fondo: #e0f1e5;
+  --ambar: #7a4f00;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--mesa);
+  color: var(--tinta);
+  font: 400 17px/1.5 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+main {
+  max-width: 860px;
+  margin: auto;
+  padding: 24px 16px 64px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+h1:focus,
+h2:focus {
+  outline: 0;
+}
+
+p {
+  margin: 6px 0 0;
+  max-width: 65ch;
+}
+
+section {
+  margin-top: 36px;
+}
+
+.suave {
+  color: var(--gris);
+}
+
+/* Franja de sección, como «ZONA 1» en la hoja oficial */
+.franja {
+  padding: 8px 14px;
+  background: var(--rojo);
+  color: #fff;
+}
+
+.caja {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--linea);
+  background: var(--papel);
+}
+
+.franja + .caja {
+  margin-top: 0;
+}
+
+/* Botones */
+button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--rojo);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--rojo);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.principal {
+  background: var(--rojo);
+  color: #fff;
+}
+
+button:hover:not(:disabled) {
+  background: var(--rosa);
+}
+
+button.principal:hover:not(:disabled) {
+  background: #972717;
+}
+
+button:disabled {
+  border-color: var(--linea);
+  color: var(--gris);
+  cursor: default;
+}
+
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible + span {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+button.enlace {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.separa {
+  justify-content: space-between;
+}
+
+/* Listas de la portada */
+.lista {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.lista .dato {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Elegir entrenamiento */
+fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.elecciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.elecciones label {
+  position: relative;
+  display: flex;
+}
+
+.elecciones input {
+  position: absolute;
+  opacity: 0;
+}
+
+.elecciones span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.elecciones input:checked + span {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: #fff;
+}
+
+/* Haciendo el test */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -24px -16px 16px;
+  padding: 10px 16px;
+  background: var(--rojo);
+  color: #fff;
+}
+
+.reloj {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reloj.poco {
+  padding: 0 8px;
+  background: #fff;
+  color: var(--rojo);
+}
+
+.recorte {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.lienzo {
+  overflow-x: auto;
+}
+
+.lienzo + .lienzo {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+/* A tamaño natural, desplazando de lado si no cabe */
+.lienzo.grande .recorte {
+  max-width: none;
+}
+
+.enunciado {
+  font-size: 19px;
+}
+
+.cuerpo {
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+}
+
+/* Casillas A B C D: se rellenan de negro al marcar */
+.casillas {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 5vw, 28px);
+  margin-top: 18px;
+}
+
+.casillas button,
+.opcion .letra {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--rojo);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--rojo);
+  font-weight: 700;
+}
+
+.casillas button {
+  width: 62px;
+  height: 48px;
+  font-size: 19px;
+}
+
+.casillas button[aria-pressed='true'],
+.opcion[aria-pressed='true'] .letra {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: #fff;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-color: var(--linea);
+  color: var(--tinta);
+  font-weight: 400;
+  text-align: left;
+}
+
+.opcion:disabled {
+  color: var(--tinta);
+}
+
+.opcion.buena {
+  border-color: var(--bien);
+  background: var(--bien-fondo);
+}
+
+.opcion.mala {
+  border-color: var(--rojo);
+  background: var(--rosa);
+}
+
+/* Hoja de respuestas */
+.hoja {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.hoja button {
+  min-height: 48px;
+  padding: 2px;
+  border-color: var(--linea);
+  color: var(--tinta);
+  font-weight: 400;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.hoja button b {
+  display: block;
+  min-height: 1.15em;
+}
+
+.hoja .marcada {
+  background: var(--rosa);
+}
+
+.hoja [aria-current] {
+  border: 2px solid var(--tinta);
+}
+
+summary {
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Resultados y repaso */
+.nota {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--linea);
+  text-align: right;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+.veredicto {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.veredicto.bien {
+  color: var(--bien);
+}
+
+.veredicto.mal {
+  color: var(--rojo);
+}
+
+.veredicto.aviso {
+  color: var(--ambar);
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  .caja {
+    padding: 14px 12px;
+  }
+
+  /* El cuadernillo ocupa todo el ancho del móvil */
+  .cuadernillo {
+    margin-inline: -16px;
+    border-inline: 0;
+  }
+
+  .cuadernillo .lienzo {
+    margin-inline: -12px;
+  }
+
+  th,
+  td {
+    padding: 8px 3px;
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 900px), (orientation: landscape) {
+  .girar {
+    display: none;
+  }
+}
