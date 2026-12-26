@@ -4,7 +4,7 @@ import { ENTRENAMIENTOS, NIVELES } from './entrenamiento/indice.js';
 import { estado } from './estado.js';
 import { EXAMENES } from './examenes.js';
 import { escribirNota } from './nota.js';
-import { corregirPrueba, letra, SEGUNDOS_POR_PREGUNTA, verPregunta } from './pruebas.js';
+import { corregirPrueba, letra, SIMULACRO, verPregunta } from './pruebas.js';
 
 const esc = (texto) =>
   String(texto).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -21,22 +21,33 @@ export function escribirTiempo(segundos) {
 
 // --- Portada -------------------------------------------------------------------
 
+const sumar = (lista, contar) => lista.reduce((total, uno) => total + contar(uno), 0);
+
 const tarjetaExamen = (examen) => `
-  <div class="caja">
-    <h3>${examen.titulo}</h3>
-    <p class="suave">${examen.detalle}</p>
+  <details class="caja examen">
+    <summary>
+      <h3>${examen.titulo}</h3>
+      <span class="suave">${examen.detalle}<br>${plural(examen.ejercicios.length, 'ejercicio', 'ejercicios')}, ${sumar(examen.ejercicios, (e) => e.claves.length)} preguntas, ${sumar(examen.ejercicios, (e) => e.minutos)} minutos</span>
+    </summary>
     <ul class="lista">
       ${examen.ejercicios
         .map(
           (e) => `<li>
             <span>${e.id}. ${e.titulo}<br><span class="suave dato">${e.claves.length} preguntas, ${e.minutos} minutos</span></span>
-            ${boton('examen', 'Hacer solo este', { valor: `${examen.id}/${e.id}`, clase: 'enlace', extra: `aria-label="Hacer solo el ejercicio ${e.id} de ${examen.id}"` })}
+            ${examen.ejercicios.length > 1 ? boton('examen', 'Hacer solo este', { valor: `${examen.id}/${e.id}`, clase: 'enlace', extra: `aria-label="Hacer solo el ejercicio ${e.id} de ${examen.id}"` }) : ''}
           </li>`,
         )
         .join('')}
     </ul>
-    <div class="fila">${boton('examen', 'Hacer el examen completo', { valor: examen.id, clase: 'principal', extra: `aria-label="Hacer completo el ${examen.titulo.toLowerCase()}"` })}</div>
+    <div class="fila">${boton('examen', examen.ejercicios.length > 1 ? 'Hacer el examen completo' : 'Hacer el examen', { valor: examen.id, clase: 'principal', extra: `aria-label="Hacer completo el ${examen.titulo.toLowerCase()}"` })}</div>
     <p class="suave">${examen.fuente}</p>
+  </details>`;
+
+const tarjetaSimulacro = () => `
+  <div class="caja">
+    <h3>Simulacro con el formato de 2025</h3>
+    <p>${SIMULACRO.preguntas} preguntas en ${SIMULACRO.minutos} minutos. Son preguntas reales de otros años mezcladas, distintas cada vez. No es el examen de 2025, que no se ha publicado.</p>
+    <div class="fila">${boton('simulacro', 'Hacer un simulacro', { clase: 'principal' })}</div>
   </div>`;
 
 const eleccion = (nombre, titulo, opciones, elegida) => `
@@ -57,12 +68,7 @@ function portada() {
   const ajustes = ultimo || { tipo: 'mezcla', nivel: 1, cuantas: 10, modo: 'calma' };
   return `
     <h1 tabindex="-1">Psicotécnicos de Policía Nacional</h1>
-    <p>Exámenes reales de la Escala Básica con su tiempo, y ejercicios nuevos para entrenar.</p>
-
-    <section>
-      <h2 class="franja">Exámenes oficiales</h2>
-      ${EXAMENES.map(tarjetaExamen).join('')}
-    </section>
+    <p>Ejercicios nuevos para entrenar y exámenes reales de la Escala Básica con su tiempo.</p>
 
     <section>
       <h2 class="franja">Entrenamiento</h2>
@@ -74,6 +80,12 @@ function portada() {
         ${eleccion('modo', 'Cómo', [['calma', 'Sin tiempo, corrigiendo cada pregunta'], ['reloj', 'Con tiempo y corrigiendo al final']], ajustes.modo)}
         <div class="fila"><button class="principal">Empezar a entrenar</button></div>
       </form>
+    </section>
+
+    <section>
+      <h2 class="franja">Exámenes oficiales</h2>
+      ${tarjetaSimulacro()}
+      ${EXAMENES.map(tarjetaExamen).join('')}
     </section>
 
     ${
@@ -110,7 +122,8 @@ function instrucciones(prueba) {
       ${imagen}
       <p>Cada error resta ${resta}. Dejar una pregunta en blanco no resta.</p>
       ${parte.segundos ? '<p>El tiempo no se para aunque cierres la página. Al agotarse, el ejercicio se entrega solo.</p>' : ''}
-      ${prueba.examen ? '<p class="girar">En el móvil se lee mejor girándolo en horizontal. También puedes tocar «Ampliar».</p>' : ''}
+      ${prueba.clase === 'simulacro' ? '<p>Cada pregunta conserva en la imagen el número que tenía en su examen.</p>' : ''}
+      ${prueba.clase !== 'entrenamiento' ? '<p class="girar">En el móvil se lee mejor girándolo en horizontal. También puedes tocar «Ampliar».</p>' : ''}
       ${prueba.parte < prueba.partes.length - 1 ? '<p>Cuando entregues este ejercicio no podrás volver a él.</p>' : ''}
     </div>
     <div class="fila">${boton('comenzar', 'Comenzar', { clase: 'principal' })}${boton('salir', 'Volver al inicio')}</div>`;
@@ -124,7 +137,8 @@ const recorte = (src, alt) => `<div class="lienzo ${estado.prueba.grande ? 'gran
 function contenido(pregunta) {
   if (pregunta.imagen) {
     return `${pregunta.contexto ? recorte(pregunta.contexto, 'Tabla que acompaña a la pregunta') : ''}
-      ${recorte(pregunta.imagen, `Pregunta ${pregunta.numero} del cuadernillo original`)}`;
+      ${recorte(pregunta.imagen, `Pregunta ${pregunta.numero} del cuadernillo original`)}
+      ${pregunta.procedencia ? `<p class="suave">${pregunta.procedencia}</p>` : ''}`;
   }
   return `<p class="enunciado">${esc(pregunta.enunciado)}</p>
     ${pregunta.cuerpo ? `<p class="cuerpo">${esc(pregunta.cuerpo)}</p>` : ''}`;
@@ -159,7 +173,7 @@ function solucion(pregunta, marcada) {
       : acierto
         ? `<p class="veredicto bien">Correcta: ${letra(marcada)}.</p>`
         : `<p class="veredicto mal">Has marcado ${letra(marcada)}. La correcta es la ${letra(pregunta.correcta)}.</p>`;
-  return `${veredicto}<p>${esc(pregunta.explicacion || 'Es la respuesta oficial. No hay una explicación verificada.')}</p>`;
+  return `${veredicto}<p>${esc(pregunta.explicacion || 'Es la solución publicada. No hay una explicación verificada.')}</p>`;
 }
 
 function haciendo(prueba) {
@@ -246,8 +260,8 @@ function resultado(prueba) {
       <details>
         <summary>Cómo se calcula la nota</summary>
         <p>Con la fórmula de las bases de 2026: aciertos menos errores ÷ (opciones − 1), y el resultado sobre 10. Si hay varios ejercicios, se hace la media.</p>
-        ${prueba.examen ? '<p>El mínimo para ser apto lo decide el tribunal en cada convocatoria, así que aquí no se indica.</p>' : ''}
-        ${anuladas ? '<p>Hay una pregunta que no cuenta porque su respuesta no es segura.</p>' : ''}
+        ${prueba.clase !== 'entrenamiento' ? '<p>El mínimo para ser apto lo decide el tribunal en cada convocatoria, así que aquí no se indica.</p>' : ''}
+        ${anuladas ? '<p>Las preguntas sin una respuesta segura se ven, pero no cuentan.</p>' : ''}
       </details>
     </div>
     <div class="fila">${boton('repetir', prueba.examen ? 'Repetir' : 'Otro igual', { clase: 'principal' })}${boton('salir', 'Volver al inicio')}</div>

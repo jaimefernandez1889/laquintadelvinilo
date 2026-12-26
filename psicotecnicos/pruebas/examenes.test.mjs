@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { EXAMENES } from '../js/examenes.js';
 import { calcularNota, corregir } from '../js/nota.js';
-import { corregirPrueba, crearExamen, verPregunta } from '../js/pruebas.js';
+import { corregirPrueba, crearExamen, crearSimulacro, reservaDelSimulacro, verPregunta } from '../js/pruebas.js';
 
 const enDisco = (ruta) => existsSync(new URL(`../${ruta}`, import.meta.url));
 
@@ -34,6 +34,22 @@ test('acertarlo todo da un 10, aunque haya preguntas que no puntúan', () => {
   for (const examen of EXAMENES) {
     const prueba = crearExamen(examen.id);
     for (const parte of prueba.partes) parte.respuestas = parte.respuestas.map((_, i) => verPregunta(prueba, parte, i).correcta);
+    assert.equal(corregirPrueba(prueba).nota, 10);
+  }
+});
+
+test('el simulacro son 40 preguntas reales, distintas, que puntúan', () => {
+  assert.ok(reservaDelSimulacro().length > 200);
+  for (let i = 0; i < 50; i++) {
+    const prueba = crearSimulacro();
+    const [parte] = prueba.partes;
+    const vistas = parte.respuestas.map((_, n) => verPregunta(prueba, parte, n));
+    assert.equal(new Set(vistas.map((p) => p.imagen)).size, 40);
+    for (const p of vistas) {
+      assert.ok(!p.noPuntua && p.correcta >= 0 && p.correcta < 4);
+      assert.ok(enDisco(p.imagen) && (!p.contexto || enDisco(p.contexto)));
+    }
+    parte.respuestas = vistas.map((p) => p.correcta);
     assert.equal(corregirPrueba(prueba).nota, 10);
   }
 });

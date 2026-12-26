@@ -119,6 +119,7 @@ const PROBLEMAS = {
     function edades() {
       const [joven, faltan] = [entero(4, 15), entero(3, 20)];
       const mayor = (joven + faltan) * 2 - faltan;
+      if (mayor < 20) return null;
       return {
         enunciado: `Marta tiene ${joven} años y su tía ${mayor}. ¿Cuántos años tienen que pasar para que la tía tenga el doble que Marta?`,
         respuesta: faltan,

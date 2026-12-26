@@ -1,15 +1,19 @@
-/* El aspecto parte de la hoja de respuestas A9: rojo de impresión, papel blanco
-   y casillas que se rellenan de negro. Solo hay tema claro porque los
+/* El aspecto parte de la hoja de respuestas A9, con papel blanco y casillas que se
+   rellenan al marcar, pero en azules suaves para estudiar. El rojo solo sale en
+   los fallos y cuando queda poco tiempo. Solo hay tema claro porque los
    cuadernillos son imágenes sobre blanco. */
 :root {
   color-scheme: light;
   --papel: #fff;
-  --mesa: #f6f1ef;
-  --tinta: #1e1a1a;
-  --gris: #645b59;
-  --rojo: #b8321f;
-  --rosa: #f8dfd9;
-  --linea: #dcb8b0;
+  --mesa: #eef6fb;
+  --tinta: #1b2a38;
+  --gris: #51616f;
+  --azul: #2a6b9c;
+  --azul-oscuro: #215780;
+  --celeste: #d9ebf7;
+  --linea: #b7d2e5;
+  --mal: #a83c2b;
+  --mal-fondo: #fae6e1;
   --bien: #1c6b3c;
   --bien-fondo: #e0f1e5;
   --ambar: #7a4f00;
@@ -74,8 +78,9 @@ section {
 /* Franja de sección, como «ZONA 1» en la hoja oficial */
 .franja {
   padding: 8px 14px;
-  background: var(--rojo);
-  color: #fff;
+  border: 1px solid var(--linea);
+  background: var(--celeste);
+  color: var(--azul-oscuro);
 }
 
 .caja {
@@ -87,32 +92,33 @@ section {
 
 .franja + .caja {
   margin-top: 0;
+  border-top: 0;
 }
 
 /* Botones */
 button {
   min-height: 44px;
   padding: 8px 18px;
-  border: 1px solid var(--rojo);
+  border: 1px solid var(--azul);
   border-radius: 6px;
   background: var(--papel);
-  color: var(--rojo);
+  color: var(--azul);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 button.principal {
-  background: var(--rojo);
+  background: var(--azul);
   color: #fff;
 }
 
 button:hover:not(:disabled) {
-  background: var(--rosa);
+  background: var(--celeste);
 }
 
 button.principal:hover:not(:disabled) {
-  background: #972717;
+  background: var(--azul-oscuro);
 }
 
 button:disabled {
@@ -168,6 +174,27 @@ button.enlace {
   font-variant-numeric: tabular-nums;
 }
 
+/* Cada examen se abre al tocarlo */
+.caja.examen {
+  padding-block: 4px;
+}
+
+.caja.examen[open] {
+  padding-bottom: 16px;
+}
+
+.examen summary {
+  font-weight: 400;
+}
+
+.examen h3 {
+  display: inline;
+}
+
+.examen summary .suave {
+  display: block;
+}
+
 /* Elegir entrenamiento */
 fieldset {
   margin: 16px 0 0;
@@ -208,8 +235,8 @@ legend {
 }
 
 .elecciones input:checked + span {
-  border-color: var(--tinta);
-  background: var(--tinta);
+  border-color: var(--azul);
+  background: var(--azul);
   color: #fff;
 }
 
@@ -224,7 +251,7 @@ legend {
   gap: 12px;
   margin: -24px -16px 16px;
   padding: 10px 16px;
-  background: var(--rojo);
+  background: var(--azul);
   color: #fff;
 }
 
@@ -237,7 +264,7 @@ legend {
 .reloj.poco {
   padding: 0 8px;
   background: #fff;
-  color: var(--rojo);
+  color: var(--mal);
 }
 
 .recorte {
@@ -274,7 +301,7 @@ legend {
   white-space: pre-wrap;
 }
 
-/* Casillas A B C D: se rellenan de negro al marcar */
+/* Casillas A B C D: se rellenan al marcar */
 .casillas {
   display: flex;
   justify-content: center;
@@ -291,10 +318,10 @@ legend {
   height: 40px;
   min-height: 0;
   padding: 0;
-  border: 2px solid var(--rojo);
+  border: 2px solid var(--azul);
   border-radius: 50%;
   background: var(--papel);
-  color: var(--rojo);
+  color: var(--azul);
   font-weight: 700;
 }
 
@@ -306,8 +333,8 @@ legend {
 
 .casillas button[aria-pressed='true'],
 .opcion[aria-pressed='true'] .letra {
-  border-color: var(--tinta);
-  background: var(--tinta);
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
   color: #fff;
 }
 
@@ -334,8 +361,8 @@ legend {
 }
 
 .opcion.mala {
-  border-color: var(--rojo);
-  background: var(--rosa);
+  border-color: var(--mal);
+  background: var(--mal-fondo);
 }
 
 /* Hoja de respuestas */
@@ -362,7 +389,7 @@ legend {
 }
 
 .hoja .marcada {
-  background: var(--rosa);
+  background: var(--celeste);
 }
 
 .hoja [aria-current] {
@@ -412,7 +439,7 @@ td:first-child {
 }
 
 .veredicto.mal {
-  color: var(--rojo);
+  color: var(--mal);
 }
 
 .veredicto.aviso {

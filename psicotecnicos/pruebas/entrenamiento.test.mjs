@@ -11,7 +11,8 @@ import { ENTRENAMIENTOS, prepararPreguntas } from '../js/entrenamiento/indice.js
 import { ordenAlfabetico } from '../js/entrenamiento/orden.js';
 import { ABECEDARIO, continuaciones, continuacionesDeLetras } from '../js/entrenamiento/series.js';
 
-const VECES = 1500;
+// Para una prueba más larga: VECES=8000 node --test ...
+const VECES = Number(process.env.VECES) || 1500;
 const numeros = (texto) => (texto.replace(/(\d)\.(?=\d{3})/g, '$1').match(/\d+/g) || []).map(Number);
 const respuesta = (p) => p.opciones[p.correcta];
 const valor = (p) => numeros(respuesta(p))[0];
@@ -141,6 +142,16 @@ test('códigos: descifrar da la palabra o el valor pedido', () => {
         for (const linea of p.cuerpo.split('\n')) vale[linea.split(' = ')[0]] = calcular(linea.split(' = ')[1]);
       }
       assert.equal(calcular(p.enunciado.match(/vale (.*)\?/)[1]), valor(p));
+    } else {
+      // Pares «3-2»: lo que dice la explicación tiene que cumplirse en todos los ejemplos.
+      const [, uno, otro] = p.explicacion.match(/cuenta (.*?) y el segundo, (.*?)\. En/);
+      const cuenta = (regla, palabra) => {
+        const letras = [...palabra].filter((l) => (regla.includes('vocales') ? /[AEIOU]/.test(l) : regla.includes('consonantes') ? !/[AEIOU]/.test(l) : true));
+        return regla.includes('distintas') ? new Set(letras).size : letras.length;
+      };
+      const par = (palabra) => `${cuenta(uno, palabra)}-${cuenta(otro, palabra)}`;
+      for (const linea of p.cuerpo.split('\n')) assert.equal(par(linea.split(/ +/)[0]), linea.split(/ +/)[1]);
+      assert.equal(par(p.enunciado.match(/a ([A-ZÑ]+)\?/)[1]), respuesta(p));
     }
   });
 });

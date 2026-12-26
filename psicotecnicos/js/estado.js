@@ -26,6 +26,7 @@ export const estado = {
   prueba: leer(CLAVE_PRUEBA, null),
   notas: leer(CLAVE_NOTAS, []),
 };
+if (!Array.isArray(estado.notas)) estado.notas = [];
 
 export const guardarPrueba = () => escribir(CLAVE_PRUEBA, estado.prueba);
 

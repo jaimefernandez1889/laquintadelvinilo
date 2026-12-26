@@ -2,7 +2,7 @@
 
 import { apuntarNota, estado, guardarPrueba } from './estado.js';
 import { escribirTiempo, pantallaActual } from './pantallas.js';
-import { corregirPrueba, crearEntrenamiento, crearExamen } from './pruebas.js';
+import { corregirPrueba, crearEntrenamiento, crearExamen, crearSimulacro } from './pruebas.js';
 
 const POCO_TIEMPO = 60;
 const contenedor = document.getElementById('app');
@@ -71,6 +71,10 @@ const ACCIONES = {
     estado.prueba = crearExamen(...valor.split('/'));
     pintar({ arriba: true });
   },
+  simulacro() {
+    estado.prueba = crearSimulacro();
+    pintar({ arriba: true });
+  },
   comenzar() {
     const parte = parteActual();
     Object.assign(estado.prueba, { fase: 'haciendo', actual: 0, hojaAbierta: false });
@@ -103,8 +107,9 @@ const ACCIONES = {
     pintar();
   },
   repetir() {
-    const { examen, partes, ajustes } = estado.prueba;
+    const { clase, examen, partes, ajustes } = estado.prueba;
     if (examen) estado.prueba = crearExamen(examen, partes.length === 1 ? partes[0].ejercicio : undefined);
+    else if (clase === 'simulacro') estado.prueba = crearSimulacro();
     else estado.prueba = crearEntrenamiento(ajustes);
     pintar({ arriba: true });
   },
@@ -144,5 +149,12 @@ contenedor.addEventListener(
 setInterval(vigilarReloj, 500);
 document.addEventListener('visibilitychange', vigilarReloj);
 
-pintar();
-vigilarReloj();
+try {
+  pintar();
+  vigilarReloj();
+} catch (error) {
+  // Lo guardado no se entiende (de otra versión o estropeado): se empieza de cero.
+  console.error(error);
+  estado.prueba = null;
+  pintar();
+}

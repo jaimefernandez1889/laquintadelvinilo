@@ -43,6 +43,7 @@ Crear su carpeta con su `index.html` y añadir su tarjeta en la portada. Si guar
 
 - `examenes/`: cada pregunta de los exámenes reales es una imagen recortada del cuadernillo original.
 - `js/examenes.js`: claves, tiempos y explicaciones de esos exámenes. Una pregunta con `noPuntuan` se ve pero no cuenta.
+- El simulacro (`crearSimulacro` en `js/pruebas.js`) saca 40 preguntas al azar de los ejercicios ómnibus de cuatro opciones que sí puntúan.
 - `js/entrenamiento/`: generadores de ejercicios. La respuesta se calcula y los ejercicios ambiguos se descartan.
 - `js/pruebas.js` prepara y corrige, `js/nota.js` tiene la fórmula, `js/pantallas.js` el HTML y `js/estado.js` lo que recuerda el navegador.
 

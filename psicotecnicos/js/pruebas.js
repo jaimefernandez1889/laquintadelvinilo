@@ -2,6 +2,7 @@
 
 import { EXAMENES, TIPOS } from './examenes.js';
 import { ENTRENAMIENTOS, NIVELES, prepararPreguntas } from './entrenamiento/indice.js';
+import { barajar } from './entrenamiento/azar.js';
 import { corregir } from './nota.js';
 
 // En 2025 fueron 40 preguntas en 28 minutos: 42 segundos cada una.
@@ -28,6 +29,38 @@ export function crearExamen(idExamen, idEjercicio) {
   };
 }
 
+// El simulacro imita el formato de 2025 con preguntas reales de los otros años:
+// las de cuatro opciones de los ejercicios de tipo ómnibus que sí puntúan.
+export const SIMULACRO = { preguntas: 40, minutos: 28, alternativas: 4 };
+
+export const reservaDelSimulacro = () =>
+  EXAMENES.flatMap((examen) =>
+    examen.ejercicios
+      .filter((e) => e.titulo === 'Ómnibus' && e.alternativas === SIMULACRO.alternativas)
+      .flatMap((e) =>
+        Array.from(e.claves, (_, indice) => ({ examen: examen.id, ejercicio: e.id, indice })).filter(({ indice }) => !e.noPuntuan[e.primera + indice]),
+      ),
+  );
+
+export function crearSimulacro() {
+  const reales = barajar(reservaDelSimulacro()).slice(0, SIMULACRO.preguntas);
+  return {
+    clase: 'simulacro',
+    titulo: 'Simulacro con el formato de 2025',
+    fase: 'instrucciones',
+    parte: 0,
+    partes: [
+      {
+        titulo: 'Simulacro con el formato de 2025',
+        segundos: SIMULACRO.minutos * 60,
+        alternativas: SIMULACRO.alternativas,
+        reales,
+        respuestas: Array(reales.length).fill(null),
+      },
+    ],
+  };
+}
+
 export function crearEntrenamiento({ tipo, nivel, cuantas, modo }) {
   const preguntas = prepararPreguntas(tipo, Number(nivel), Number(cuantas));
   const nombre = tipo === 'mezcla' ? 'Mezcla de todo' : ENTRENAMIENTOS[tipo].nombre;
@@ -51,6 +84,11 @@ export function crearEntrenamiento({ tipo, nivel, cuantas, modo }) {
 
 // Todo lo que hace falta para pintar una pregunta, venga de donde venga.
 export function verPregunta(prueba, parte, indice) {
+  if (parte.reales) {
+    const { indice: original, ...origen } = parte.reales[indice];
+    const pregunta = verPregunta(origen, origen, original);
+    return { ...pregunta, numero: indice + 1, procedencia: `Examen de ${origen.examen}, pregunta ${pregunta.numero}` };
+  }
   if (parte.preguntas) {
     const pregunta = parte.preguntas[indice];
     return { ...pregunta, numero: indice + 1, nombreTipo: ENTRENAMIENTOS[pregunta.tipo].nombre };
