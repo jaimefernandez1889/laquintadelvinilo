@@ -1,0 +1,593 @@
+/* El aspecto parte de la hoja de respuestas A9, con papel blanco y casillas que se
+   rellenan al marcar, pero en azules suaves para estudiar. El rojo solo sale en
+   los fallos y cuando queda poco tiempo. Solo hay tema claro porque los
+   dibujos se leen como en papel. */
+:root {
+  color-scheme: light;
+  --papel: #fff;
+  --mesa: #eef6fb;
+  --tinta: #1b2a38;
+  --gris: #51616f;
+  --azul: #2a6b9c;
+  --azul-oscuro: #215780;
+  --celeste: #d9ebf7;
+  --linea: #b7d2e5;
+  --mal: #a83c2b;
+  --mal-fondo: #fae6e1;
+  --bien: #1c6b3c;
+  --bien-fondo: #e0f1e5;
+  --ambar: #7a4f00;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--mesa);
+  color: var(--tinta);
+  font: 400 17px/1.5 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+main {
+  max-width: 860px;
+  margin: auto;
+  padding: 24px 16px 64px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+h1:focus,
+h2:focus {
+  outline: 0;
+}
+
+p {
+  margin: 6px 0 0;
+  max-width: 65ch;
+}
+
+section {
+  margin-top: 36px;
+}
+
+.suave {
+  color: var(--gris);
+}
+
+/* Franja de sección, como «ZONA 1» en la hoja oficial */
+.franja {
+  padding: 8px 14px;
+  border: 1px solid var(--linea);
+  background: var(--celeste);
+  color: var(--azul-oscuro);
+}
+
+.caja {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--linea);
+  background: var(--papel);
+}
+
+.franja + .caja {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Botones */
+button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--azul);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--azul);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.principal {
+  background: var(--azul);
+  color: #fff;
+}
+
+button:hover:not(:disabled) {
+  background: var(--celeste);
+}
+
+button.principal:hover:not(:disabled) {
+  background: var(--azul-oscuro);
+}
+
+button:disabled {
+  border-color: var(--linea);
+  color: var(--gris);
+  cursor: default;
+}
+
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible + span {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+button.enlace {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.separa {
+  justify-content: space-between;
+}
+
+/* Listas de la portada */
+.lista {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.lista .dato {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Elegir entrenamiento */
+fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.elecciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.elecciones label {
+  position: relative;
+  display: flex;
+}
+
+.elecciones input {
+  position: absolute;
+  opacity: 0;
+}
+
+.elecciones span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.elecciones input:checked + span {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: #fff;
+}
+
+/* Haciendo el test */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -24px -16px 16px;
+  padding: 10px 16px;
+  background: var(--azul);
+  color: #fff;
+}
+
+.reloj {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reloj.poco {
+  padding: 0 8px;
+  background: #fff;
+  color: var(--mal);
+}
+
+.enunciado {
+  font-size: 19px;
+}
+
+.cuerpo {
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+}
+
+/* Ejercicios de figuras */
+.dibujo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.modelo {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 6px;
+}
+
+.dibujadas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dibujadas .opcion {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 0;
+  padding: 12px 8px;
+}
+
+/* La letra es una casilla que se rellena al marcar */
+.opcion .letra {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--azul);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--azul);
+  font-weight: 700;
+}
+
+.opcion[aria-pressed='true'] .letra {
+  border-color: var(--azul-oscuro);
+  background: var(--azul-oscuro);
+  color: #fff;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-color: var(--linea);
+  color: var(--tinta);
+  font-weight: 400;
+  text-align: left;
+}
+
+.opcion:disabled {
+  color: var(--tinta);
+}
+
+.opcion.buena {
+  border-color: var(--bien);
+  background: var(--bien-fondo);
+}
+
+.opcion.mala {
+  border-color: var(--mal);
+  background: var(--mal-fondo);
+}
+
+/* Hoja de respuestas */
+.hoja {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.hoja button {
+  min-height: 48px;
+  padding: 2px;
+  border-color: var(--linea);
+  color: var(--tinta);
+  font-weight: 400;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.hoja button b {
+  display: block;
+  min-height: 1.15em;
+}
+
+.hoja .marcada {
+  background: var(--celeste);
+}
+
+.hoja [aria-current] {
+  border: 2px solid var(--tinta);
+}
+
+summary {
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Resultados y repaso */
+.nota {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--linea);
+  text-align: right;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+.veredicto {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.veredicto.bien {
+  color: var(--bien);
+}
+
+.veredicto.mal {
+  color: var(--mal);
+}
+
+.veredicto.aviso {
+  color: var(--ambar);
+}
+
+/* Título de cada grupo de ejercicios */
+.grupo {
+  margin: 12px 0 0;
+  color: var(--gris);
+}
+
+.grupo + .elecciones {
+  margin-top: 4px;
+}
+
+/* Código personal */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.campos label {
+  font-weight: 700;
+}
+
+.campos input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--gris);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.campos input:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 1px;
+}
+
+/* Historial */
+.filtros {
+  gap: 8px;
+}
+
+.filtros button {
+  padding: 6px 11px;
+  font-size: 16px;
+}
+
+.notas li {
+  flex-wrap: nowrap;
+}
+
+.marcador {
+  flex: none;
+  text-align: right;
+}
+
+.marcador b {
+  display: block;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.aprobado,
+.suspenso {
+  font-weight: 700;
+}
+
+.aprobado {
+  color: var(--bien);
+}
+
+.suspenso {
+  color: var(--mal);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.cifras b {
+  display: block;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* La línea se estira con la caja; los puntos y los números no */
+.grafica {
+  position: relative;
+  margin: 24px 8px 12px 0;
+  padding-left: 30px;
+}
+
+.eje {
+  position: absolute;
+  left: 0;
+  width: 20px;
+  color: var(--gris);
+  font-size: 14px;
+  line-height: 1;
+  text-align: right;
+  transform: translateY(-50%);
+}
+
+.lienzo-grafica {
+  position: relative;
+  height: 160px;
+}
+
+.lienzo-grafica svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lienzo-grafica path,
+.lienzo-grafica polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lienzo-grafica polyline {
+  stroke: var(--azul);
+}
+
+.lienzo-grafica .guia {
+  stroke: var(--linea);
+  stroke-width: 1;
+}
+
+.lienzo-grafica .corte {
+  stroke: var(--gris);
+  stroke-dasharray: 5 4;
+}
+
+.toque {
+  position: absolute;
+  inset-block: 0;
+}
+
+.toque i {
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--papel);
+  border-radius: 50%;
+  background: var(--azul);
+  box-sizing: content-box;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  .caja {
+    padding: 14px 12px;
+  }
+
+  th,
+  td {
+    padding: 8px 3px;
+    font-size: 15px;
+  }
+}
